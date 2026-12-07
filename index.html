@@ -1,832 +1,1365 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW" data-theme="milktea">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>退休目標資產配置與缺口試算</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>財務工程｜個人資金防護與目標配置系統</title>
   <style>
-    body {
-      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #FAF6F0;
-      color: #3D312A;
+    :root, [data-theme="milktea"] {
+      --bg-page: #F7F3EE; --bg-card: #FFFFFF; --bg-sub: #FBF9F6; --bg-pill: #EFE7DD;
+      --bg-header: rgba(255,255,255,0.95); --primary: #8C6D53; --primary-dark: #6E533D; --primary-light: #D8C7B6;
+      --color-live: #9C7A5B; --color-inv: #5B7A67; --color-ins: #526D82;
+      --accent-green: #4F735D; --accent-green-bg: #EBF2EE; --accent-blue: #4B687E; --accent-blue-bg: #EBF0F5;
+      --accent-amber: #B0722E; --accent-amber-bg: #FDF5EB; --accent-red: #DC2626; --accent-red-bg: #FEF2F2;
+      --text-main: #3A322C; --text-muted: #7A6E65; --border: #E6DDD3; --shadow: 0 8px 24px rgba(92,73,56,0.06); --input-bg: #FFFFFF;
     }
-    .latte-card {
-      background-color: #FFFFFF;
-      border: 1px solid #E6DCD0;
-      border-radius: 1rem;
-      box-shadow: 0 4px 16px -4px rgba(74, 59, 50, 0.06);
+    [data-theme="techblue"] {
+      --bg-page: #F1F5F9; --bg-card: #FFFFFF; --bg-sub: #F8FAFC; --bg-pill: #E2E8F0;
+      --bg-header: rgba(255,255,255,0.95); --primary: #2563EB; --primary-dark: #1D4ED8; --primary-light: #BFDBFE;
+      --color-live: #475569; --color-inv: #0D9488; --color-ins: #2563EB;
+      --accent-green: #0F766E; --accent-green-bg: #CCFBF1; --accent-blue: #1D4ED8; --accent-blue-bg: #DBEAFE;
+      --accent-amber: #B45309; --accent-amber-bg: #FEF3C7; --accent-red: #DC2626; --accent-red-bg: #FEF2F2;
+      --text-main: #0F172A; --text-muted: #64748B; --border: #CBD5E1; --shadow: 0 8px 24px rgba(15,23,42,0.06); --input-bg: #FFFFFF;
     }
-    .latte-input {
-      background-color: #FFFDF9;
-      border: 1px solid #D9CBB8;
-      color: #3D312A;
-      border-radius: 0.5rem;
-      transition: all 0.15s ease;
+    [data-theme="darkfinance"] {
+      --bg-page: #111318; --bg-card: #1A1D24; --bg-sub: #222630; --bg-pill: #2B303D;
+      --bg-header: rgba(26,29,36,0.95); --primary: #D4AF37; --primary-dark: #F3D06B; --primary-light: #473E23;
+      --color-live: #8B95A5; --color-inv: #10B981; --color-ins: #3B82F6;
+      --accent-green: #34D399; --accent-green-bg: rgba(16,185,129,0.14); --accent-blue: #60A5FA; --accent-blue-bg: rgba(59,130,246,0.14);
+      --accent-amber: #FBBF24; --accent-amber-bg: rgba(245,158,11,0.14); --accent-red: #F87171; --accent-red-bg: rgba(239,68,68,0.16);
+      --text-main: #F1F5F9; --text-muted: #94A3B8; --border: #2E3442; --shadow: 0 10px 28px rgba(0,0,0,0.35); --input-bg: #14171D;
     }
-    .latte-input:focus {
-      outline: none;
-      border-color: #B3835C;
-      background-color: #FFFFFF;
-      box-shadow: 0 0 0 3px rgba(179, 131, 92, 0.18);
+    [data-theme="sagegreen"] {
+      --bg-page: #F2F6F3; --bg-card: #FFFFFF; --bg-sub: #F8FBF9; --bg-pill: #E3EDE6;
+      --bg-header: rgba(255,255,255,0.95); --primary: #4A7C59; --primary-dark: #355E42; --primary-light: #C6DEC9;
+      --color-live: #6B7B70; --color-inv: #3D8B68; --color-ins: #4A7B9D;
+      --accent-green: #2F6F4E; --accent-green-bg: #E6F4EC; --accent-blue: #3B6988; --accent-blue-bg: #E7F0F6;
+      --accent-amber: #A96B2B; --accent-amber-bg: #FDF4E7; --accent-red: #DC2626; --accent-red-bg: #FEF2F2;
+      --text-main: #24332A; --text-muted: #5F7366; --border: #D5E2D9; --shadow: 0 8px 24px rgba(47,79,58,0.06); --input-bg: #FFFFFF;
     }
-    .chart-wrapper {
-      position: relative;
-      width: 100%;
-      height: 310px;
-      max-height: 310px;
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif; }
+    body { background: var(--bg-page); color: var(--text-main); line-height: 1.6; padding-bottom: 60px; transition: background 0.2s, color 0.2s; }
+
+    /* 寬版容器：最大寬度放寬至 1320px，平板與桌機都能完整顯示欄位 */
+    header { background: var(--bg-header); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+    .nav-container { max-width: 1320px; margin: 0 auto; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand h1 { font-size: 1.38rem; font-weight: 700; color: var(--primary-dark); letter-spacing: 1px; }
+    .brand span { font-size: 0.85rem; color: var(--text-muted); }
+    .nav-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .theme-switcher { display: flex; align-items: center; gap: 7px; background: var(--bg-sub); border: 1px solid var(--border); padding: 5px 12px; border-radius: 999px; }
+    .theme-switcher span { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+    .theme-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: transform 0.15s; }
+    .theme-dot.active { border-color: var(--text-main); transform: scale(1.15); }
+
+    .step-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .step-pill { padding: 7px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: var(--bg-pill); color: var(--text-muted); border: none; cursor: pointer; }
+    .step-pill.active { background: var(--primary); color: #fff; }
+    [data-theme="darkfinance"] .step-pill.active { color: #111318; }
+
+    main { max-width: 1320px; margin: 24px auto 0; padding: 0 24px; }
+    .stage-card { display: none; background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 28px 32px; box-shadow: var(--shadow); }
+    .stage-card.active { display: block; }
+
+    .memory-bar { display: flex; flex-wrap: wrap; gap: 10px; background: var(--bg-pill); border: 1px solid var(--border); border-radius: 12px; padding: 11px 16px; margin-bottom: 20px; align-items: center; }
+    .memory-title { font-size: 0.82rem; font-weight: 700; color: var(--primary-dark); }
+    .memory-chip { background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; font-size: 0.84rem; }
+    .memory-chip strong { color: var(--primary-dark); }
+
+    .stage-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .stage-badge { display: inline-block; background: var(--bg-pill); color: var(--primary-dark); font-size: 0.8rem; font-weight: 700; padding: 4px 12px; border-radius: 6px; margin-bottom: 6px; }
+    .stage-title { font-size: 1.32rem; font-weight: 700; }
+    .takeaway-pill { display: inline-block; margin-top: 8px; background: var(--accent-amber-bg); color: var(--accent-amber); border: 1px solid var(--border); padding: 5px 14px; border-radius: 6px; font-size: 0.86rem; font-weight: 700; }
+
+    /* 平板友善斷點：iPad 橫/直向 (768px~1024px) 不會過度擠壓單列欄位 */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: stretch; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: stretch; }
+    @media (max-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
     }
-    /* Hide number spin buttons */
-    input[type=number]::-webkit-inner-spin-button,
-    input[type=number]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
+    @media (max-width: 820px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      main { padding: 0 16px; }
+      .stage-card { padding: 20px; }
     }
-    input[type=number] {
-      -moz-appearance: textfield;
+    @media (max-width: 600px) {
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+      .stage-card { padding: 16px; }
     }
+
+    .input-box { background: var(--bg-sub); border: 1px solid var(--border); border-radius: 12px; padding: 15px 18px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+    .input-box label { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; font-size: 0.9rem; font-weight: 600; margin-bottom: 10px; }
+    .input-box label small { font-weight: 400; color: var(--text-muted); font-size: 0.78rem; }
+
+    .money-field { position: relative; display: flex; align-items: center; width: 100%; }
+    .money-field::before { content: "$"; position: absolute; left: 12px; color: var(--text-muted); font-weight: 600; pointer-events: none; }
+    .money-input, .text-input, .select-input { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--input-bg); font-size: 0.98rem; font-weight: 600; color: var(--text-main); }
+    .money-input { padding-left: 26px; text-align: right; }
+    .money-input:focus, .text-input:focus, .select-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-light); }
+
+    .helper-bar { background: var(--accent-amber-bg); border: 1px dashed var(--accent-amber); border-radius: 10px; padding: 12px 16px; margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.86rem; }
+    .helper-inputs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .helper-inputs input { width: 84px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; text-align: right; font-weight: 600; background: var(--input-bg); color: var(--text-main); }
+    .btn-mini { background: var(--primary); color: #fff; border: none; padding: 6px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    [data-theme="darkfinance"] .btn-mini { color: #111318; }
+
+    .existing-ins-box { margin-top: 16px; background: var(--accent-blue-bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+
+    .alloc-panel { margin-top: 20px; background: var(--bg-sub); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .alloc-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .preset-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .preset-btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); padding: 7px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .preset-btn:hover { border-color: var(--primary); background: var(--bg-pill); }
+
+    .mode-seg { display: inline-flex; background: var(--bg-pill); padding: 3px; border-radius: 8px; border: 1px solid var(--border); }
+    .mode-seg button { border: none; background: transparent; padding: 6px 13px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; color: var(--text-muted); cursor: pointer; }
+    .mode-seg button.active { background: var(--primary); color: #fff; }
+    [data-theme="darkfinance"] .mode-seg button.active { color: #111318; }
+
+    .alloc-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+    .alloc-item-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .pct-input-wrap { display: flex; align-items: center; gap: 4px; background: var(--bg-sub); border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; }
+    .pct-input { width: 52px; border: none; background: transparent; font-size: 1rem; font-weight: 700; text-align: right; color: var(--primary-dark); }
+    .pct-input:focus { outline: none; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    .alloc-amt-row { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .alloc-amt-row .money-field { width: 155px; flex-shrink: 0; }
+    .alloc-amt-input { width: 100%; padding: 6px 10px 6px 24px; border: 1px solid var(--border); border-radius: 6px; background: var(--input-bg); color: var(--text-main); font-weight: 700; text-align: right; font-size: 0.96rem; }
+    .ratio-bar { height: 12px; border-radius: 999px; overflow: hidden; display: flex; margin-top: 16px; background: var(--bg-pill); }
+    .bar-live { background: var(--color-live); transition: width 0.2s; }
+    .bar-inv { background: var(--color-inv); transition: width 0.2s; }
+    .bar-ins { background: var(--color-ins); transition: width 0.2s; }
+
+    .metric-card { background: var(--bg-sub); border: 1px solid var(--border); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; min-height: 128px; min-width: 0; }
+    .metric-label { font-size: 0.86rem; font-weight: 600; color: var(--text-muted); line-height: 1.4; }
+    .metric-val { font-size: 1.4rem; font-weight: 700; color: var(--primary-dark); margin: 8px 0; word-break: break-word; }
+    .metric-sub { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; }
+
+    /* Stage 2 */
+    .stage2-split { display: grid; grid-template-columns: 250px 1fr; gap: 18px; margin-top: 18px; align-items: stretch; }
+    @media (max-width: 768px) { .stage2-split { grid-template-columns: 1fr; } }
+    .donut-card { background: var(--bg-sub); border: 1px solid var(--border); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .medical-ref-card { background: var(--bg-sub); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; }
+    .med-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px dashed var(--border); font-size: 0.88rem; gap: 12px; }
+    .med-row:last-child { border-bottom: none; }
+    .med-cost { font-weight: 700; color: var(--accent-amber); white-space: nowrap; }
+
+    .shield-group-title { margin-top: 20px; margin-bottom: 10px; font-weight: 700; font-size: 0.96rem; color: var(--primary-dark); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .shield-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (max-width: 680px) { .shield-grid { grid-template-columns: 1fr; } }
+    .shield-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-sub); cursor: pointer; }
+    .shield-item.active { background: var(--accent-blue-bg); border-color: var(--accent-blue); }
+    .shield-item input[type="checkbox"] { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent-blue); flex-shrink: 0; }
+
+    /* Stage 3 寬版兩層式目標卡片（平板與桌機皆可完整顯示目標名稱與所有數字，絕不裁切） */
+    .s3-mode-bar { display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+    .s3-mode-btn { flex: 1; min-width: 280px; padding: 14px 18px; border-radius: 12px; border: 2px solid var(--border); background: var(--bg-sub); text-align: left; cursor: pointer; transition: all 0.15s; }
+    .s3-mode-btn.active { border-color: var(--primary); background: var(--bg-pill); }
+    .s3-mode-btn strong { display: block; font-size: 0.98rem; color: var(--primary-dark); margin-bottom: 2px; }
+    .s3-mode-btn span { font-size: 0.82rem; color: var(--text-muted); }
+
+    .cap-banner { background: var(--accent-blue-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; font-size: 0.88rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+    .goal-list { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
+    .goal-row-card { background: var(--bg-sub); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; }
+    /* 桌機與大平板：第一排「目標名稱（滿寬）＋刪除鈕」，第二排「金額、年限、報酬率、用途性質」4等分寬格 */
+    .goal-row-top { display: flex; gap: 12px; align-items: flex-end; margin-bottom: 12px; }
+    .goal-row-top .goal-name-wrap { flex: 1; min-width: 0; }
+    .goal-row-fields { display: grid; grid-template-columns: 1.25fr 0.85fr 0.95fr 1.45fr; gap: 12px; align-items: end; }
+    @media (max-width: 900px) {
+      .goal-row-fields { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 520px) {
+      .goal-row-fields { grid-template-columns: 1fr; }
+    }
+    .mini-lbl { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 5px; font-weight: 600; }
+    .btn-del { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); padding: 10px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+    .btn-del:hover { border-color: var(--accent-red); color: var(--accent-red); }
+    .goal-row-feedback { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.86rem; }
+    .btn-add-goal { margin-top: 14px; background: var(--bg-pill); color: var(--primary-dark); border: 1px dashed var(--primary); padding: 12px 18px; border-radius: 10px; font-size: 0.92rem; font-weight: 700; cursor: pointer; width: 100%; }
+
+    .alert-box { padding: 16px 18px; border-radius: 10px; font-size: 0.9rem; margin-top: 16px; line-height: 1.6; }
+    .alert-green { background: var(--accent-green-bg); border-left: 5px solid var(--accent-green); }
+    .alert-blue { background: var(--accent-blue-bg); border-left: 5px solid var(--accent-blue); }
+    .alert-red { background: var(--accent-red-bg); border: 1.5px solid var(--accent-red); border-left: 6px solid var(--accent-red); color: var(--text-main); }
+    .red-big { color: var(--accent-red); font-size: 1.38rem; font-weight: 800; letter-spacing: 0.3px; }
+
+    .passive-breakdown { background: var(--bg-sub); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-top: 18px; }
+    .pb-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 0.88rem; border-bottom: 1px dashed var(--border); gap: 12px; }
+    .pb-row:last-child { border-bottom: none; font-weight: 700; font-size: 0.96rem; color: var(--primary-dark); padding-top: 12px; }
+
+    /* Stage 4 */
+    .pie-compare-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin: 18px 0; }
+    @media (max-width: 720px) { .pie-compare-grid { grid-template-columns: 1fr; } }
+    .pie-box { background: var(--bg-sub); border: 1px solid var(--border); border-radius: 12px; padding: 18px; display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; }
+    .pie-legend { display: flex; flex-direction: column; gap: 7px; font-size: 0.86rem; }
+    .legend-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 7px; }
+
+    .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 12px; }
+    .report-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 0.9rem; }
+    .report-table th, .report-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+    .report-table th { background: var(--bg-sub); color: var(--text-muted); font-weight: 600; }
+    .report-table td.num { text-align: right; font-weight: 600; white-space: nowrap; }
+
+    .stage-footer { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .btn-primary { background: var(--primary); color: #fff; border: none; padding: 12px 24px; border-radius: 8px; font-size: 0.94rem; font-weight: 600; cursor: pointer; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    [data-theme="darkfinance"] .btn-primary { color: #111318; }
+    .btn-secondary { background: var(--bg-pill); color: var(--primary-dark); border: 1px solid var(--border); padding: 12px 22px; border-radius: 8px; font-size: 0.94rem; font-weight: 600; cursor: pointer; }
+
+    footer { max-width: 1320px; margin: 28px auto 0; padding: 0 24px; text-align: center; font-size: 0.82rem; color: var(--text-muted); }
   </style>
 </head>
-<body class="min-h-screen pb-12">
-  <!-- Header -->
-  <header class="bg-[#F3ECE2] border-b border-[#E6DCD0] sticky top-0 z-20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+<body>
+
+<header>
+  <div class="nav-container">
+    <div class="brand">
+      <h1>財務工程</h1>
+      <span>個人化資金防護與目標配置系統</span>
+    </div>
+    <div class="nav-right">
+      <div class="theme-switcher" title="切換風格配色">
+        <span>風格</span>
+        <button type="button" class="theme-dot active" style="background:#8C6D53;" title="日系奶茶" onclick="setTheme('milktea', this)"></button>
+        <button type="button" class="theme-dot" style="background:#2563EB;" title="科技冷藍" onclick="setTheme('techblue', this)"></button>
+        <button type="button" class="theme-dot" style="background:#1A1D24; border-color:#D4AF37;" title="暗夜金融" onclick="setTheme('darkfinance', this)"></button>
+        <button type="button" class="theme-dot" style="background:#4A7C59;" title="清新森綠" onclick="setTheme('sagegreen', this)"></button>
+      </div>
+      <nav class="step-pills">
+        <button type="button" class="step-pill active" data-step="1" onclick="goToStep(1)">01 收支與底牌</button>
+        <button type="button" class="step-pill" data-step="2" onclick="goToStep(2)">02 風險防護罩</button>
+        <button type="button" class="step-pill" data-step="3" onclick="goToStep(3)">03 目標試算</button>
+        <button type="button" class="step-pill" data-step="4" onclick="goToStep(4)">04 評估書</button>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- 階段一：收支診斷與幸福數字 -->
+  <section id="stage1" class="stage-card active">
+    <div class="stage-header">
       <div>
-        <h1 class="text-xl sm:text-2xl font-bold text-[#4A3B32] tracking-tight">
-          退休目標資產配置與缺口試算
-        </h1>
-      </div>
-      <div class="flex items-center gap-2">
-        <button onclick="resetToSample()" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-[#D4C3B0] bg-white text-[#5C493E] hover:bg-[#FAF6F0] transition">
-          重置範例
-        </button>
-        <button onclick="clearAllValues()" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-[#D4C3B0] bg-white text-[#8C6D59] hover:bg-[#FAF6F0] transition">
-          清空數值
-        </button>
+        <span class="stage-badge">STAGE 01 / 04｜資金流向與安全底牌</span>
+        <h2 class="stage-title">收支診斷與「幸福數字」計算機</h2>
+        <div class="takeaway-pill" id="s1Takeaway">重點：先留住安全底牌與 6 個月低消，再計算可安心運用的配置空間</div>
       </div>
     </div>
-  </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
-    <!-- Top 4 KPI Cards -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- KPI 1: Target Goal -->
-      <div class="latte-card p-4 sm:p-5 flex flex-col justify-between bg-[#FFFDF9]">
-        <label for="targetGoal" class="text-xs font-semibold text-[#7A6557] mb-2 block">
-          最終退休目標金額（元）
-        </label>
-        <div class="relative">
-          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[#8C6D59] font-semibold text-sm">$</span>
-          <input
-            type="text"
-            inputmode="numeric"
-            id="targetGoal"
-            value="15,000,000"
-            onfocus="this.value = parseComma(this.value) || ''"
-            onblur="handleTargetBlur(this)"
-            onkeydown="if(event.key==='Enter'){this.blur();}"
-            class="latte-input w-full pl-7 pr-3 py-2 text-right text-xl sm:text-2xl font-bold text-[#4A3B32]"
-          />
+    <div class="grid-2" style="margin-bottom: 18px;">
+      <div class="input-box">
+        <label>每月固定收入（主動薪資）<small>用於換算日薪與停工基準</small></label>
+        <div class="money-field"><input type="text" id="activeIncome" class="money-input" value="40,000" inputmode="numeric" /></div>
+      </div>
+      <div class="input-box">
+        <label>每月被動收入（股息／租金等）<small>計入總收入與抵繳率</small></label>
+        <div class="money-field"><input type="text" id="passiveIncome" class="money-input" value="0" inputmode="numeric" /></div>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 10px; font-weight: 700; font-size: 0.96rem; color: var(--primary-dark);">日常純生活開銷盤點（8 大項目）</div>
+    <div class="grid-4">
+      <div class="input-box"><label>吃飯餐飲</label><div class="money-field"><input type="text" id="expFood" class="money-input" value="9,000" inputmode="numeric" /></div></div>
+      <div class="input-box"><label>居住房租／房貸</label><div class="money-field"><input type="text" id="expHouse" class="money-input" value="8,000" inputmode="numeric" /></div></div>
+      <div class="input-box"><label>交通通勤</label><div class="money-field"><input type="text" id="expTrans" class="money-input" value="2,000" inputmode="numeric" /></div></div>
+      <div class="input-box"><label>生活電信／訂閱</label><div class="money-field"><input type="text" id="expLife" class="money-input" value="2,000" inputmode="numeric" /></div></div>
+      <div class="input-box"><label>社交玩樂</label><div class="money-field"><input type="text" id="expFun" class="money-input" value="3,000" inputmode="numeric" /></div></div>
+      <div class="input-box"><label>學貸／信貸</label><div class="money-field"><input type="text" id="expLoan" class="money-input" value="0" inputmode="numeric" /></div></div>
+      <div class="input-box"><label>孝親家用</label><div class="money-field"><input type="text" id="expParent" class="money-input" value="0" inputmode="numeric" /></div></div>
+      <div class="input-box"><label>子女養育</label><div class="money-field"><input type="text" id="expKid" class="money-input" value="0" inputmode="numeric" /></div></div>
+    </div>
+
+    <div class="helper-bar">
+      <span>餐費抓不準？用「平假日平均法」快速帶入：</span>
+      <div class="helper-inputs">
+        <span>平日日均 $</span><input type="number" id="wkdayFood" value="250" min="0" />
+        <span>假日日均 $</span><input type="number" id="wkendFood" value="450" min="0" />
+        <button type="button" class="btn-mini" onclick="applyFoodHelper()">套用至餐飲</button>
+      </div>
+    </div>
+
+    <div class="existing-ins-box">
+      <div>
+        <div style="font-weight: 700; font-size: 0.94rem;">現有保費支出（月均換算）</div>
+        <div style="font-size: 0.82rem; color: var(--text-muted);">年繳保費請除以 12 填入；此項自動歸入「現況防護佔比」，不混入純生活開銷。</div>
+      </div>
+      <div class="money-field" style="width: 210px;"><input type="text" id="existingIns" class="money-input" value="0" inputmode="numeric" /></div>
+    </div>
+
+    <div class="grid-3" style="margin-top: 18px;">
+      <div class="metric-card">
+        <div class="metric-label">每月總收入（固定＋被動）</div>
+        <div class="metric-val" id="s1TotalInc">$40,000</div>
+        <div class="metric-sub" id="s1IncSplit">固定薪資 $40,000 ＋ 被動收入 $0</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">每月純生活開銷總計（8 項加總）</div>
+        <div class="metric-val" id="s1TotalExp">$24,000</div>
+        <div class="metric-sub" id="s1ExpPct">佔每月總收入 60.0%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">目前每月收支結餘</div>
+        <div class="metric-val" id="s1Surplus">$16,000</div>
+        <div class="metric-sub" id="s1SurplusSub">扣除純生活開銷與現有保費後剩餘</div>
+      </div>
+    </div>
+
+    <div class="alloc-panel">
+      <div class="alloc-top">
+        <div>
+          <strong style="font-size: 0.98rem;">目標三池資金配置（支援比例 % 與金額 $ 雙向自由調整）</strong>
+          <div style="font-size: 0.82rem; color: var(--text-muted);">三池總和自動定錨 100%（等於每月總收入）</div>
+        </div>
+        <div class="preset-btns">
+          <div class="mode-seg" style="margin-right: 4px;">
+            <button type="button" id="btnModePct" class="active" onclick="setAllocInputMode('pct')">依比例 % 調整</button>
+            <button type="button" id="btnModeAmt" onclick="setAllocInputMode('amt')">直接輸入金額 $</button>
+          </div>
+          <button type="button" class="preset-btn" onclick="setPreset(60,30,10)">6/3/1 正常版</button>
+          <button type="button" class="preset-btn" onclick="setPreset(50,30,20)">5/3/2 保障加強版</button>
+          <button type="button" class="preset-btn" onclick="setPreset(50,40,10)">5/4/1 理財加強型</button>
         </div>
       </div>
 
-      <!-- KPI 2: Future Accumulated -->
-      <div class="latte-card p-4 sm:p-5 flex flex-col justify-between">
-        <span class="text-xs font-semibold text-[#7A6557] mb-2 block">已準備資產未來總值</span>
-        <div class="text-right text-xl sm:text-2xl font-bold text-[#5C493E]" id="kpiFutureTotal">$0</div>
-      </div>
-
-      <!-- KPI 3: Shortfall Gap (Bright Yellow BG + Deep Blue Text) -->
-      <div class="rounded-2xl p-4 sm:p-5 flex flex-col justify-between bg-[#FACC15] border-2 border-[#EAB308] shadow-sm">
-        <span class="text-xs font-bold text-[#1E3A8A] mb-2 block">距目標尚差金額（缺口）</span>
-        <div class="text-right text-xl sm:text-2xl font-extrabold text-[#1E3A8A]" id="kpiGap">$0</div>
-      </div>
-
-      <!-- KPI 4: Achievement Rate -->
-      <div class="latte-card p-4 sm:p-5 flex flex-col justify-between">
-        <span class="text-xs font-semibold text-[#7A6557] mb-2 block">目標達成率</span>
-        <div class="flex items-end justify-between gap-3">
-          <div class="w-full bg-[#EFE7DC] h-2.5 rounded-full overflow-hidden mb-1.5">
-            <div id="kpiProgressBar" class="bg-[#B3835C] h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+      <div class="grid-3">
+        <div class="alloc-item">
+          <div class="alloc-item-head">
+            <span style="font-weight: 700; color: var(--color-live);">生活開銷池</span>
+            <div class="pct-input-wrap">
+              <input type="number" id="pctLiveNum" class="pct-input" value="60" min="0" max="100" /><span>%</span>
+            </div>
           </div>
-          <span class="text-xl sm:text-2xl font-bold text-[#4A3B32] shrink-0" id="kpiRate">0.0%</span>
+          <input type="range" id="pctLiveRange" value="60" min="0" max="100" />
+          <div class="alloc-amt-row">
+            <button type="button" class="btn-mini" style="padding: 4px 10px; font-size: 0.76rem;" onclick="applyActualExpToLive()">帶入實際低消</button>
+            <div class="money-field"><input type="text" id="amtLiveInput" class="alloc-amt-input" value="24,000" disabled inputmode="numeric" /></div>
+          </div>
+        </div>
+
+        <div class="alloc-item">
+          <div class="alloc-item-head">
+            <span style="font-weight: 700; color: var(--color-inv);">資產累積池</span>
+            <div class="pct-input-wrap">
+              <input type="number" id="pctInvNum" class="pct-input" value="30" min="0" max="100" /><span>%</span>
+            </div>
+          </div>
+          <input type="range" id="pctInvRange" value="30" min="0" max="100" />
+          <div class="alloc-amt-row">
+            <span style="font-size: 0.8rem; color: var(--text-muted);">目標提存</span>
+            <div class="money-field"><input type="text" id="amtInvInput" class="alloc-amt-input" value="12,000" disabled inputmode="numeric" /></div>
+          </div>
+        </div>
+
+        <div class="alloc-item">
+          <div class="alloc-item-head">
+            <span style="font-weight: 700; color: var(--color-ins);">風險防護池</span>
+            <div class="pct-input-wrap">
+              <input type="number" id="pctInsNum" class="pct-input" value="10" min="0" max="100" /><span>%</span>
+            </div>
+          </div>
+          <input type="range" id="pctInsRange" value="10" min="0" max="100" />
+          <div class="alloc-amt-row">
+            <span style="font-size: 0.8rem; color: var(--text-muted);">目標預算</span>
+            <div class="money-field"><input type="text" id="amtInsInput" class="alloc-amt-input" value="4,000" disabled inputmode="numeric" /></div>
+          </div>
         </div>
       </div>
-    </section>
 
-    <!-- Main Grid: Left (Items + Gap Reverse Calc) / Right (Pie Chart + Breakdown) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- Left Column (7 cols on lg) -->
-      <div class="lg:col-span-7 space-y-6">
-        <!-- Section 1: Asset Buckets -->
-        <section class="latte-card overflow-hidden">
-          <div class="px-5 py-4 bg-[#F5EFE6] border-b border-[#E6DCD0] flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base font-bold text-[#4A3B32]">一、現有與規劃中退休準備名目</h2>
-              <p class="text-xs text-[#7A6557] mt-0.5">輸入完成後點擊空白處或按 Enter 鍵，即自動格式化並更新試算</p>
-            </div>
-            <button onclick="addItem()" class="px-3.5 py-2 rounded-lg bg-[#8C6239] hover:bg-[#734F2D] text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1">
-              <span>＋</span> 新增名目
-            </button>
-          </div>
-
-          <!-- Desktop Table View -->
-          <div class="hidden md:block overflow-x-auto">
-            <table class="w-full text-sm text-left border-collapse">
-              <thead>
-                <tr class="bg-[#FAF6F0] border-b border-[#E6DCD0] text-[#6E5A4F] text-xs">
-                  <th class="py-3 px-3 font-semibold">準備名目</th>
-                  <th class="py-3 px-2 font-semibold w-28">投入方式</th>
-                  <th class="py-3 px-2 font-semibold text-right w-36">投入金額</th>
-                  <th class="py-3 px-2 font-semibold text-right w-24">年化報酬%</th>
-                  <th class="py-3 px-2 font-semibold text-center w-20">年期</th>
-                  <th class="py-3 px-3 font-semibold text-right w-32">現金價值(未來)</th>
-                  <th class="py-3 px-2 text-center w-10"></th>
-                </tr>
-              </thead>
-              <tbody id="desktopItemsBody" class="divide-y divide-[#EFE7DC]"></tbody>
-              <tfoot>
-                <tr class="bg-[#F5EFE6] font-bold text-[#4A3B32] border-t-2 border-[#D9CBB8]">
-                  <td colspan="5" class="py-3 px-4 text-right text-xs sm:text-sm">已規劃名目未來總值合計</td>
-                  <td class="py-3 px-3 text-right text-base text-[#4A3B32]" id="tableTotalFuture">$0</td>
-                  <td></td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-
-          <!-- Mobile Card View -->
-          <div class="md:hidden p-4 space-y-3" id="mobileItemsBody"></div>
-          <div class="md:hidden px-4 py-3 bg-[#F5EFE6] border-t border-[#E6DCD0] flex justify-between items-center font-bold text-sm text-[#4A3B32]">
-            <span>已規劃名目未來總值合計</span>
-            <span id="mobileTotalFuture" class="text-base">$0</span>
-          </div>
-        </section>
-
-        <!-- Section 2: Gap Bridging Reverse Calculator -->
-        <section class="latte-card overflow-hidden">
-          <div class="px-5 py-4 bg-[#F5EFE6] border-b border-[#E6DCD0]">
-            <h2 class="text-base font-bold text-[#4A3B32]">二、缺口補足試算（針對「距目標尚差金額」反推）</h2>
-            <p class="text-xs text-[#7A6557] mt-0.5">自動連動上方尚差金額，計算現在需單筆或每月定期定額補強多少</p>
-          </div>
-
-          <div class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <!-- Lump Sum Reverse -->
-            <div class="rounded-xl border border-[#E6DCD0] bg-[#FAF6F0] p-4 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-sm font-bold text-[#4A3B32]">單筆補足試算</span>
-                <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#EFE7DC] text-[#6E5A4F]">期初一次投入</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label class="block text-xs text-[#7A6557] mb-1">預期年化報酬 (%)</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    id="lumpRate"
-                    value="5"
-                    onchange="saveAndCalc()"
-                    onkeydown="if(event.key==='Enter'){this.blur();}"
-                    class="latte-input w-full px-2.5 py-1.5 text-right text-sm font-semibold"
-                  />
-                </div>
-                <div>
-                  <label class="block text-xs text-[#7A6557] mb-1">累積年期 (年)</label>
-                  <input
-                    type="number"
-                    step="1"
-                    id="lumpYears"
-                    value="20"
-                    onchange="saveAndCalc()"
-                    onkeydown="if(event.key==='Enter'){this.blur();}"
-                    class="latte-input w-full px-2.5 py-1.5 text-right text-sm font-semibold"
-                  />
-                </div>
-              </div>
-              <div class="rounded-lg bg-[#FEF08A] border border-[#FACC15] px-3.5 py-2.5 flex items-center justify-between">
-                <span class="text-xs font-bold text-[#1E3A8A]">現在需單筆準備</span>
-                <span class="text-lg font-extrabold text-[#1E3A8A]" id="resLumpSum">$0</span>
-              </div>
-            </div>
-
-            <!-- Monthly DCA Reverse -->
-            <div class="rounded-xl border border-[#E6DCD0] bg-[#FAF6F0] p-4 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-sm font-bold text-[#4A3B32]">定期定額補足試算</span>
-                <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#EFE7DC] text-[#6E5A4F]">每月固定投入</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label class="block text-xs text-[#7A6557] mb-1">預期年化報酬 (%)</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    id="pmtRate"
-                    value="6"
-                    onchange="saveAndCalc()"
-                    onkeydown="if(event.key==='Enter'){this.blur();}"
-                    class="latte-input w-full px-2.5 py-1.5 text-right text-sm font-semibold"
-                  />
-                </div>
-                <div>
-                  <label class="block text-xs text-[#7A6557] mb-1">累積年期 (年)</label>
-                  <input
-                    type="number"
-                    step="1"
-                    id="pmtYears"
-                    value="20"
-                    onchange="saveAndCalc()"
-                    onkeydown="if(event.key==='Enter'){this.blur();}"
-                    class="latte-input w-full px-2.5 py-1.5 text-right text-sm font-semibold"
-                  />
-                </div>
-              </div>
-              <div class="rounded-lg bg-[#FEF08A] border border-[#FACC15] px-3.5 py-2.5 flex items-center justify-between">
-                <span class="text-xs font-bold text-[#1E3A8A]">每月需定期定額</span>
-                <span class="text-lg font-extrabold text-[#1E3A8A]" id="resMonthlyPmt">$0</span>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <!-- Right Column (5 cols on lg): Pie Chart & Breakdown -->
-      <div class="lg:col-span-5 space-y-6">
-        <section class="latte-card p-5">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-base font-bold text-[#4A3B32]">三、目標達成與尚差缺口圓餅圖</h2>
-            <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-[#FACC15] text-[#1E3A8A]">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#1E3A8A]"></span> 亮黃色＝尚差缺口
-            </span>
-          </div>
-
-          <div class="chart-wrapper my-2">
-            <canvas id="goalPieChart"></canvas>
-          </div>
-
-          <!-- Breakdown List -->
-          <div class="mt-4 pt-4 border-t border-[#EFE7DC]">
-            <h3 class="text-xs font-semibold text-[#7A6557] mb-2.5">各項目佔最終目標比例明細</h3>
-            <div id="breakdownList" class="space-y-2 text-sm"></div>
-          </div>
-        </section>
+      <div class="ratio-bar">
+        <div id="barLive" class="bar-live" style="width: 60%;"></div>
+        <div id="barInv" class="bar-inv" style="width: 30%;"></div>
+        <div id="barIns" class="bar-ins" style="width: 10%;"></div>
       </div>
     </div>
-  </main>
 
-  <script>
-    const STORAGE_KEY = 'retirement_gap_latte_v2';
+    <div class="grid-3" style="margin-top: 18px;">
+      <div class="input-box">
+        <label>個人「幸福底牌」數字<small>戶頭低於此數會焦慮</small></label>
+        <div class="money-field"><input type="text" id="happyFloor" class="money-input" value="50,000" inputmode="numeric" /></div>
+      </div>
+      <div class="input-box">
+        <label>目前活存／現金總額<small>用於檢核安全水位</small></label>
+        <div class="money-field"><input type="text" id="currentCash" class="money-input" value="150,000" inputmode="numeric" /></div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">安全水位門檻（幸福底牌＋6個月低消）</div>
+        <div class="metric-val" id="safetyTarget">$194,000</div>
+        <div class="metric-sub" id="deployableCashText">距離安全水位尚差：$44,000</div>
+      </div>
+    </div>
 
-    const DEFAULT_STATE = {
-      targetGoal: 15000000,
-      lumpRate: 5,
-      lumpYears: 20,
-      pmtRate: 6,
-      pmtYears: 20,
-      items: [
-        { name: '退休金Ａ（既有資產）', mode: 'lump', amount: 1200000, rate: 5, years: 20 },
-        { name: '退休金Ｂ（專戶規劃）', mode: 'lump', amount: 800000, rate: 6, years: 20 },
-        { name: '退休金Ｃ（保險/保單價值）', mode: 'lump', amount: 600000, rate: 4, years: 20 },
-        { name: '定期定額（每月投資）', mode: 'monthly', amount: 15000, rate: 6, years: 20 }
-      ]
-    };
+    <div class="stage-footer">
+      <span style="font-size: 0.86rem; color: var(--text-muted);">第 1 頁，共 4 頁</span>
+      <button type="button" class="btn-primary" onclick="goToStep(2)">下一步：檢視風險防護罩 →</button>
+    </div>
+  </section>
 
-    // Milk tea gradient palette for planned items; bright yellow (#FACC15) reserved for gap
-    const LATTE_PALETTE = [
-      '#EADBC8', // 奶油白茶
-      '#DEC5AC', // 微糖鮮奶茶
-      '#D1AF90', // 烤布蕾拿鐵
-      '#C29975', // 焦糖瑪奇朵
-      '#B3835C', // 焙茶拿鐵
-      '#9E6F4A', // 濃萃黑糖奶
-      '#875B39', // 榛果可可奶
-      '#70482A'  // 深度烘培奶
-    ];
-    const GAP_COLOR = '#FACC15';
+  <!-- 階段二：八大風險防護罩（四大基礎＋四大高階） -->
+  <section id="stage2" class="stage-card">
+    <div class="memory-bar">
+      <span class="memory-title">前頁關鍵底牌：</span>
+      <span class="memory-chip">月總收入 <strong id="mem2TotalInc">$40,000</strong></span>
+      <span class="memory-chip">日常低消 <strong id="mem2PureExp">$24,000</strong></span>
+      <span class="memory-chip">防護預算池 <strong id="mem2InsBudget">$4,000/月</strong></span>
+      <span class="memory-chip">現有保費 <strong id="mem2ExistIns">$0/月</strong></span>
+    </div>
 
-    let state = loadState();
-    let pieChart = null;
+    <div class="stage-header">
+      <div>
+        <span class="stage-badge">STAGE 02 / 04｜雙層風險防火牆</span>
+        <h2 class="stage-title">八大風險防護罩與日薪停工對照</h2>
+        <div class="takeaway-pill" id="s2Takeaway">結論：請假 10 天薪資減損 $13,333，尚不含自費醫材支出</div>
+      </div>
+    </div>
 
-    // 1. Format number with commas (e.g., 1500000 -> "1,500,000")
-    function formatComma(num) {
-      if (num === null || num === undefined || num === '' || isNaN(num)) return '';
-      return Math.round(Number(num)).toLocaleString('en-US');
-    }
+    <div class="grid-3">
+      <div class="metric-card">
+        <div class="metric-label">主動薪資換算日薪（÷ 30 日）</div>
+        <div class="metric-val" id="dailyWage">$1,333 / 日</div>
+        <div class="metric-sub">生病住院休養時，主動薪資將暫停入帳</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">請假 10 天薪資減損試算</div>
+        <div class="metric-val" id="tenDayLoss">$13,333</div>
+        <div class="metric-sub">尚未計入病房差額與自費醫材支出</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">防護預算對比（目標 vs 現有）</div>
+        <div class="metric-val" id="insBudgetCompare">$4,000 / $0</div>
+        <div class="metric-sub" id="insBudgetDiffText">尚有 $4,000/月 空間可強化底層防護</div>
+      </div>
+    </div>
 
-    // 2. Parse comma-formatted string back to number
-    function parseComma(str) {
-      if (typeof str === 'number') return isNaN(str) ? 0 : str;
-      const cleaned = String(str).replace(/,/g, '').trim();
-      const val = parseFloat(cleaned);
-      return isNaN(val) ? 0 : val;
-    }
+    <div class="stage2-split">
+      <div class="donut-card">
+        <div style="font-size: 0.88rem; font-weight: 700; margin-bottom: 10px;">八大防護完成度</div>
+        <svg width="136" height="136" viewBox="0 0 132 132">
+          <circle cx="66" cy="66" r="52" fill="none" stroke="var(--bg-pill)" stroke-width="14" />
+          <circle id="shieldDonutCircle" cx="66" cy="66" r="52" fill="none" stroke="var(--color-ins)" stroke-width="14"
+                  stroke-dasharray="326.72" stroke-dashoffset="326.72" stroke-linecap="round"
+                  transform="rotate(-90 66 66)" style="transition: stroke-dashoffset 0.3s ease;" />
+          <text id="shieldDonutText" x="66" y="64" text-anchor="middle" font-size="21" font-weight="700" fill="var(--text-main)">0%</text>
+          <text id="shieldDonutSub" x="66" y="84" text-anchor="middle" font-size="11" fill="var(--text-muted)">0 / 8 項完成</text>
+        </svg>
+        <div id="shieldLayerSub" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 8px;">基礎 0/4 ｜ 高階 0/4</div>
+      </div>
 
-    function formatCurrency(num) {
-      return '$' + Math.round(num || 0).toLocaleString('en-US');
-    }
+      <div class="medical-ref-card">
+        <div>
+          <div style="font-weight: 700; font-size: 0.94rem; color: var(--primary-dark); margin-bottom: 4px;">台灣常見突發醫療自費情境參考（教育試算舉例）</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px;">健保僅涵蓋基礎給付，新型醫材、標靶藥物與長期照護常需自費支應：</div>
+          <div class="med-row"><div><strong>1. 意外骨折／門診處置</strong>（自費鈦合金骨板、高分子石膏或震波）</div><span class="med-cost">約 $3萬 ～ $8萬</span></div>
+          <div class="med-row"><div><strong>2. 常見微創手術</strong>（腹腔鏡／達文西耗材、自費止血與防沾黏貼片）</div><span class="med-cost">約 $5萬 ～ $15萬</span></div>
+          <div class="med-row"><div><strong>3. 重大傷病／癌症標靶療程</strong>（自費免疫療法、標靶用藥與長期看護費）</div><span class="med-cost">約 $50萬 ～ $200萬+</span></div>
+        </div>
+        <div style="font-size: 0.8rem; color: var(--accent-blue); font-weight: 600; margin-top: 8px;">→ 先建構四大基礎防線，再依預算逐步補強四大高階防線，守住大病與高齡風險。</div>
+      </div>
+    </div>
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.items)) {
-            return parsed;
-          }
-        }
-      } catch (e) {
-        console.warn('讀取本機儲存資料失敗，使用預設值', e);
-      }
-      return JSON.parse(JSON.stringify(DEFAULT_STATE));
-    }
+    <div class="shield-group-title">
+      <span>第一層：四大基礎醫療與意外防護（應對短期住院與手術開銷）</span>
+      <span id="basicShieldCount" style="font-size: 0.84rem; color: var(--text-muted);">已完成 0 / 4</span>
+    </div>
+    <div class="shield-grid">
+      <label class="shield-item" onclick="toggleShield(this)"><input type="checkbox" class="shield-chk basic-chk" onchange="recalcAll()" /><div><strong>1. 意外身故與失能防護</strong><div style="font-size: 0.82rem; color: var(--text-muted);">轉嫁突發意外導致的長期工作能力中斷風險</div></div></label>
+      <label class="shield-item" onclick="toggleShield(this)"><input type="checkbox" class="shield-chk basic-chk" onchange="recalcAll()" /><div><strong>2. 意外實支實付防護</strong><div style="font-size: 0.82rem; color: var(--text-muted);">涵蓋骨折未住院、門診急診自費處置與輔具</div></div></label>
+      <label class="shield-item" onclick="toggleShield(this)"><input type="checkbox" class="shield-chk basic-chk" onchange="recalcAll()" /><div><strong>3. 住院實支實付防護</strong><div style="font-size: 0.82rem; color: var(--text-muted);">填補健保不給付之自費藥物、新型醫材與病房差額</div></div></label>
+      <label class="shield-item" onclick="toggleShield(this)"><input type="checkbox" class="shield-chk basic-chk" onchange="recalcAll()" /><div><strong>4. 門診與住院手術防護</strong><div style="font-size: 0.82rem; color: var(--text-muted);">因應微創手術普及，減輕一次性高額手術費壓力</div></div></label>
+    </div>
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('儲存至本機失敗', e);
-      }
-    }
+    <div class="shield-group-title">
+      <span>第二層：四大高階重疾與長照防護（應對大額療養與高齡照護缺口）</span>
+      <span id="advShieldCount" style="font-size: 0.84rem; color: var(--text-muted);">已完成 0 / 4</span>
+    </div>
+    <div class="shield-grid">
+      <label class="shield-item" onclick="toggleShield(this)"><input type="checkbox" class="shield-chk adv-chk" onchange="recalcAll()" /><div><strong>5. 重大傷病防護</strong><div style="font-size: 0.82rem; color: var(--text-muted);">領取重大傷病卡一次給付，涵蓋癌症、慢性精神病等 300 多項</div></div></label>
+      <label class="shield-item" onclick="toggleShield(this)"><input type="checkbox" class="shield-chk adv-chk" onchange="recalcAll()" /><div><strong>6. 癌症一次金防護</strong><div style="font-size: 0.82rem; color: var(--text-muted);">確診即領一筆大額現金，彈性支應標靶藥物與新式自費療法</div></div></label>
+      <label class="shield-item" onclick="toggleShield(this)"><input type="checkbox" class="shield-chk adv-chk" onchange="recalcAll()" /><div><strong>7. 長期照顧防護</strong><div style="font-size: 0.82rem; color: var(--text-muted);">因疾病或意外致失能／失智需專人照護時，填補每月看護與耗材</div></div></label>
+      <label class="shield-item" onclick="toggleShield(this)"><input type="checkbox" class="shield-chk adv-chk" onchange="recalcAll()" /><div><strong>8. 終身實支實付防護</strong><div style="font-size: 0.82rem; color: var(--text-muted);">補足高齡退休後定期醫療附約到期之終身醫療雜費缺口</div></div></label>
+    </div>
 
-    // Excel-aligned Future Value (type = 1, beginning of period)
-    function calcItemFutureValue(item) {
-      const amt = Number(item.amount) || 0;
-      const r = (Number(item.rate) || 0) / 100;
-      const n = Number(item.years) || 0;
-      if (amt <= 0 || n < 0) return 0;
+    <div class="stage-footer">
+      <button type="button" class="btn-secondary" onclick="goToStep(1)">← 上一步：收支與底牌</button>
+      <button type="button" class="btn-primary" onclick="goToStep(3)">下一步：設定人生目標試算 →</button>
+    </div>
+  </section>
 
-      if (item.mode === 'monthly') {
-        const monthlyRate = r / 12;
-        const months = n * 12;
-        if (monthlyRate === 0) return amt * months;
-        return amt * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) * (1 + monthlyRate);
-      } else {
-        if (r === 0) return amt;
-        return amt * Math.pow(1 + r, n);
-      }
-    }
+  <!-- 階段三：雙模式目標階梯與現金流試算 -->
+  <section id="stage3" class="stage-card">
+    <div class="memory-bar">
+      <span class="memory-title">前頁關鍵底牌：</span>
+      <span class="memory-chip">可投入餘額 <strong id="mem3Deployable">$0</strong></span>
+      <span class="memory-chip">每月累積預算 <strong id="mem3MonthlyInv">$12,000</strong></span>
+      <span class="memory-chip">現有被動收入 <strong id="mem3Passive">$0/月</strong></span>
+      <span class="memory-chip">日常低消 <strong id="mem3PureExp">$24,000/月</strong></span>
+    </div>
 
-    // Excel-aligned PV(rate, nper, 0, -fv, 1)
-    function calcRequiredLumpSum(gap, ratePct, years) {
-      if (gap <= 0) return 0;
-      const r = (Number(ratePct) || 0) / 100;
-      const n = Number(years) || 0;
-      if (n <= 0 || r === 0) return gap;
-      return gap / Math.pow(1 + r, n);
-    }
+    <div class="stage-header">
+      <div>
+        <span class="stage-badge">STAGE 03 / 04｜雙向目標推算引擎</span>
+        <h2 class="stage-title">人生目標階梯與資產累積試算</h2>
+        <div class="takeaway-pill">模式 A 輸入「目標金額」反推每月應提存；模式 B 輸入「每月可投入金額」檢算重疊預算與累積資產</div>
+      </div>
+    </div>
 
-    // Excel-aligned PMT(rate/12, nper*12, 0, -fv, 0)
-    function calcRequiredMonthlyPmt(gap, ratePct, years) {
-      if (gap <= 0) return 0;
-      const r = (Number(ratePct) || 0) / 100;
-      const n = Number(years) || 0;
-      const months = n * 12;
-      if (months <= 0) return gap;
-      const monthlyRate = r / 12;
-      if (monthlyRate === 0) return gap / months;
-      return (gap * monthlyRate) / (Math.pow(1 + monthlyRate, months) - 1);
-    }
+    <!-- 雙模式切換器 -->
+    <div class="s3-mode-bar">
+      <button type="button" id="btnS3GoalMode" class="s3-mode-btn active" onclick="setS3Mode('goal')">
+        <strong>模式 A｜目標導向回推（輸入目標金額，反推每月需提存多少）</strong>
+        <span>依各目標金額、期限與獨立年化報酬率，反推達成所有目標每月應提存金額</span>
+      </button>
+      <button type="button" id="btnS3CapMode" class="s3-mode-btn" onclick="setS3Mode('capacity')">
+        <strong>模式 B｜現況能力推算（輸入各目標每月投入金額，推算期滿累積資產）</strong>
+        <span>針對各目標設定每月投入金額與期限，自動加總重疊期投入總計並防呆超支預警</span>
+      </button>
+    </div>
 
-    function handleTargetBlur(inputEl) {
-      const val = Math.max(0, parseComma(inputEl.value));
-      state.targetGoal = val;
-      inputEl.value = formatComma(val);
-      saveAndCalc();
-    }
+    <!-- 模式 B 專屬可投資預算上限橫幅 -->
+    <div id="s3CapBanner" class="cap-banner" style="display: none;">
+      <span><strong>模式 B 可投資預算上限（來自第 1 頁資產累積池）：</strong>每月可投資預算 <strong id="capMonthlyAmt" style="color:var(--primary-dark);">$12,000 / 月</strong>（另期初可投入餘額 <strong id="capStartCash">$0</strong>）</span>
+      <span style="color: var(--text-muted); font-size: 0.82rem;">若多個目標重疊期間每月合計投入超過上限，將以紅色大字標示</span>
+    </div>
 
-    function addItem() {
-      const nextNum = state.items.length + 1;
-      state.items.push({
-        name: `新增準備名目 ${nextNum}`,
-        mode: 'lump',
-        amount: 0,
-        rate: 5,
-        years: 20
-      });
-      saveState();
-      renderItems();
-      calculate();
-    }
+    <!-- 動態目標清單 -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; flex-wrap: wrap; gap: 6px;">
+      <strong id="s3ListTitle" style="font-size: 0.98rem; color: var(--primary-dark);">人生階段目標清單（輸入目標金額，反推每月所需提存）</strong>
+      <span id="s3ListHint" style="font-size: 0.82rem; color: var(--text-muted);">每個目標可獨立設定年化報酬率與資金用途性質</span>
+    </div>
+    <div id="goalListContainer" class="goal-list"></div>
+    <button type="button" class="btn-add-goal" onclick="addGoalRow()">＋ 新增一項人生目標（購車、成家、頭期款、退休等）</button>
 
-    function removeItem(index) {
-      state.items.splice(index, 1);
-      saveState();
-      renderItems();
-      calculate();
-    }
+    <!-- 醒目紅字缺口／超支提醒橫幅 -->
+    <div id="s3MainAlert" class="alert-box alert-green"></div>
 
-    function updateItem(index, field, rawValue) {
-      if (!state.items[index]) return;
-      if (field === 'name' || field === 'mode') {
-        state.items[index][field] = rawValue;
-      } else if (field === 'amount') {
-        state.items[index][field] = Math.max(0, parseComma(rawValue));
-      } else {
-        state.items[index][field] = parseFloat(rawValue) || 0;
-      }
-      saveState();
-      renderItems();
-      calculate();
-    }
+    <!-- 三張核心結果卡 -->
+    <div class="grid-3" style="margin-top: 18px;">
+      <div class="metric-card">
+        <div class="metric-label" id="s3Card1Label">目標總需金額 ／ 每月建議提存</div>
+        <div class="metric-val" id="s3Card1Val">$0 / 月</div>
+        <div class="metric-sub" id="s3Card1Sub">與目前每月累積預算對比結果</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label" id="s3Card2Label">扣除一次性目標後，預估生息資產</div>
+        <div class="metric-val" id="s3Card2Val">$0</div>
+        <div class="metric-sub" id="s3Card2Sub">僅保留生息本金與長期現金流資產</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">預估總月被動現金流（開銷抵繳率）</div>
+        <div class="metric-val" id="s3Card3Val">$0 / 月 (0.0%)</div>
+        <div class="metric-sub" id="s3Card3Sub">依下方設定之現金流折算年化率計算</div>
+      </div>
+    </div>
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
+    <!-- 獨立現金流折算率調整 ＋ 月被動現金流組成明細拆解 -->
+    <div class="passive-breakdown">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 10px;">
+        <div>
+          <strong style="font-size: 0.96rem; color: var(--primary-dark);">預估月被動現金流組成明細與折算率調整</strong>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">提領／配息期折算率可獨立調整，不與累積期報酬率混算</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; background: var(--bg-card); border: 1px solid var(--border); padding: 7px 14px; border-radius: 8px;">
+          <span style="font-size: 0.84rem; font-weight: 600;">現金流折算年化率：</span>
+          <input type="number" id="payoutRateNum" value="5.0" min="1" max="15" step="0.5" style="width: 64px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; font-weight: 700; text-align: right; background: var(--input-bg); color: var(--primary-dark);" />
+          <span style="font-weight: 700;">%</span>
+        </div>
+      </div>
+      <div class="pb-row"><span>1. 第一頁原有之每月被動收入（股息／租金等）</span><strong id="pbExisting">$0 / 月</strong></div>
+      <div class="pb-row"><span>2. 「累積自由現金流」專屬目標期滿產生之月現金流</span><strong id="pbGoalCashflow">$0 / 月</strong></div>
+      <div class="pb-row"><span>3. 扣除一次性支出目標後，剩餘結餘資產產生之月現金流</span><strong id="pbSurplusCashflow">$0 / 月</strong></div>
+      <div class="pb-row"><span>合計預估每月被動現金流（可抵繳日常低消 <span id="pbCoverPct">0.0%</span>）</span><span id="pbTotal">$0 / 月</span></div>
+    </div>
 
-    function renderItems() {
-      const desktopBody = document.getElementById('desktopItemsBody');
-      const mobileBody = document.getElementById('mobileItemsBody');
+    <div class="stage-footer">
+      <button type="button" class="btn-secondary" onclick="goToStep(2)">← 上一步：風險防護罩</button>
+      <button type="button" class="btn-primary" onclick="goToStep(4)">下一步：查看財務工程評估書 →</button>
+    </div>
+  </section>
 
-      if (state.items.length === 0) {
-        desktopBody.innerHTML = `
+  <!-- 階段四：財務工程評估書 -->
+  <section id="stage4" class="stage-card">
+    <div class="stage-header">
+      <div>
+        <span class="stage-badge">STAGE 04 / 04｜視覺化診斷總結</span>
+        <h2 class="stage-title">財務工程評估書</h2>
+        <div class="takeaway-pill">一目了然掌握每月總收入結構、配置前後圓餅圖對比與目標執行清單</div>
+      </div>
+      <button type="button" class="btn-primary" onclick="downloadReportPNG()">儲存評估書圖卡 (PNG)</button>
+    </div>
+
+    <div class="grid-3" style="margin-bottom: 18px;">
+      <div class="metric-card">
+        <div class="metric-label">每月固定收入（主動薪資）</div>
+        <div class="metric-val" id="repActiveInc">$40,000</div>
+        <div class="metric-sub" id="repActivePct">佔總收入 100.0%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">每月被動收入（股息／租金）</div>
+        <div class="metric-val" id="repPassiveInc">$0</div>
+        <div class="metric-sub" id="repPassivePct">佔總收入 0.0%</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">每月可支配總收入（計算基準）</div>
+        <div class="metric-val" id="repTotalInc">$40,000</div>
+        <div class="metric-sub">全站三池比例與變動幅度之計算分母</div>
+      </div>
+    </div>
+
+    <div class="pie-compare-grid">
+      <div class="pie-box">
+        <svg id="pieNowSvg" width="132" height="132" viewBox="0 0 128 128"></svg>
+        <div class="pie-legend">
+          <strong style="font-size: 0.92rem; margin-bottom: 2px;">目前現況資金分佈</strong>
+          <div><span class="legend-dot" style="background: var(--color-live);"></span>生活開銷：<strong id="legNowLive">60.0%</strong></div>
+          <div><span class="legend-dot" style="background: var(--color-inv);"></span>收支結餘：<strong id="legNowInv">40.0%</strong></div>
+          <div><span class="legend-dot" style="background: var(--color-ins);"></span>現有防護：<strong id="legNowIns">0.0%</strong></div>
+        </div>
+      </div>
+      <div class="pie-box">
+        <svg id="pieGoalSvg" width="132" height="132" viewBox="0 0 128 128"></svg>
+        <div class="pie-legend">
+          <strong style="font-size: 0.92rem; margin-bottom: 2px;">工程目標配置比例</strong>
+          <div><span class="legend-dot" style="background: var(--color-live);"></span>生活開銷池：<strong id="legGoalLive">60%</strong></div>
+          <div><span class="legend-dot" style="background: var(--color-inv);"></span>資產累積池：<strong id="legGoalInv">30%</strong></div>
+          <div><span class="legend-dot" style="background: var(--color-ins);"></span>風險防護池：<strong id="legGoalIns">10%</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-scroll">
+      <table class="report-table">
+        <thead>
           <tr>
-            <td colspan="7" class="py-8 text-center text-[#8C6D59] text-sm">
-              目前尚無準備名目，請點擊右上角「＋ 新增名目」開始規劃
-            </td>
-          </tr>`;
-        mobileBody.innerHTML = `
-          <div class="py-6 text-center text-[#8C6D59] text-sm">
-            目前尚無準備名目，請點擊右上角「＋ 新增名目」開始規劃
-          </div>`;
-        return;
-      }
-
-      let desktopHtml = '';
-      let mobileHtml = '';
-
-      state.items.forEach((item, idx) => {
-        const fv = calcItemFutureValue(item);
-        const formattedAmt = formatComma(item.amount);
-        const safeName = escapeHtml(item.name);
-
-        // Desktop Row
-        desktopHtml += `
-          <tr class="hover:bg-[#FAF6F0]/70 transition">
-            <td class="py-2.5 px-3">
-              <input
-                type="text"
-                value="${safeName}"
-                placeholder="輸入名目名稱"
-                onchange="updateItem(${idx}, 'name', this.value)"
-                onkeydown="if(event.key==='Enter'){this.blur();}"
-                class="latte-input w-full px-2.5 py-1.5 text-sm font-medium"
-              />
-            </td>
-            <td class="py-2.5 px-2">
-              <select
-                onchange="updateItem(${idx}, 'mode', this.value)"
-                class="latte-input w-full px-2 py-1.5 text-xs font-medium bg-[#FFFDF9]"
-              >
-                <option value="lump" ${item.mode === 'lump' ? 'selected' : ''}>單筆投入</option>
-                <option value="monthly" ${item.mode === 'monthly' ? 'selected' : ''}>定期定額</option>
-              </select>
-            </td>
-            <td class="py-2.5 px-2">
-              <input
-                type="text"
-                inputmode="numeric"
-                value="${formattedAmt}"
-                placeholder="0"
-                onfocus="this.value = parseComma(this.value) || ''"
-                onblur="updateItem(${idx}, 'amount', this.value)"
-                onkeydown="if(event.key==='Enter'){this.blur();}"
-                class="latte-input w-full px-2.5 py-1.5 text-right text-sm font-semibold"
-              />
-            </td>
-            <td class="py-2.5 px-2">
-              <input
-                type="number"
-                step="0.1"
-                value="${item.rate}"
-                onchange="updateItem(${idx}, 'rate', this.value)"
-                onkeydown="if(event.key==='Enter'){this.blur();}"
-                class="latte-input w-full px-2 py-1.5 text-right text-sm"
-              />
-            </td>
-            <td class="py-2.5 px-2">
-              <input
-                type="number"
-                step="1"
-                value="${item.years}"
-                onchange="updateItem(${idx}, 'years', this.value)"
-                onkeydown="if(event.key==='Enter'){this.blur();}"
-                class="latte-input w-full px-2 py-1.5 text-center text-sm"
-              />
-            </td>
-            <td class="py-2.5 px-3 text-right font-bold text-[#4A3B32] whitespace-nowrap">
-              ${formatCurrency(fv)}
-            </td>
-            <td class="py-2.5 px-2 text-center">
-              <button
-                onclick="removeItem(${idx})"
-                title="刪除此名目"
-                class="text-[#B59E8C] hover:text-[#B91C1C] transition p-1 rounded"
-              >
-                ✕
-              </button>
-            </td>
+            <th>核心財務指標</th>
+            <th style="text-align: right;">目前現況</th>
+            <th style="text-align: right;">工程配置目標</th>
+            <th style="text-align: right;">調整變化（佔總收入 %）</th>
           </tr>
-        `;
+        </thead>
+        <tbody>
+          <tr><td>生活開銷金額</td><td class="num" id="repLiveNow">$24,000 (60.0%)</td><td class="num" id="repLiveGoal">$24,000 (60.0%)</td><td class="num" id="repLiveDiff">$0 (0.0%)</td></tr>
+          <tr><td>風險防護預算</td><td class="num" id="repInsNow">$0 (0.0%)</td><td class="num" id="repInsGoal">$4,000 (10.0%)</td><td class="num" id="repInsDiff">+$4,000 (+10.0%)</td></tr>
+          <tr><td>資產累積提存</td><td class="num" id="repInvNow">$16,000 (40.0%)</td><td class="num" id="repInvGoal">$12,000 (30.0%)</td><td class="num" id="repInvDiff">-$4,000 (-10.0%)</td></tr>
+          <tr><td>安全水位（底牌＋6個月低消）</td><td class="num" id="repCashNow">$150,000</td><td class="num" id="repCashGoal">$194,000</td><td class="num" id="repCashDiff">-$44,000</td></tr>
+        </tbody>
+      </table>
+    </div>
 
-        // Mobile Card
-        mobileHtml += `
-          <div class="rounded-xl border border-[#E6DCD0] bg-[#FAF6F0] p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <input
-                type="text"
-                value="${safeName}"
-                placeholder="輸入名目名稱"
-                onchange="updateItem(${idx}, 'name', this.value)"
-                onkeydown="if(event.key==='Enter'){this.blur();}"
-                class="latte-input flex-1 px-2.5 py-1.5 text-sm font-bold"
-              />
-              <button
-                onclick="removeItem(${idx})"
-                class="px-2 py-1 text-xs text-[#8C6D59] hover:text-[#B91C1C] rounded border border-[#E6DCD0] bg-white"
-              >
-                刪除
-              </button>
-            </div>
+    <div class="alert-box alert-blue" style="margin-top: 18px;" id="repGoalsSummaryBox"></div>
 
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[11px] text-[#7A6557] mb-0.5">投入方式</label>
-                <select
-                  onchange="updateItem(${idx}, 'mode', this.value)"
-                  class="latte-input w-full px-2 py-1.5 text-xs font-medium"
-                >
-                  <option value="lump" ${item.mode === 'lump' ? 'selected' : ''}>單筆投入</option>
-                  <option value="monthly" ${item.mode === 'monthly' ? 'selected' : ''}>定期定額</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] text-[#7A6557] mb-0.5">${item.mode === 'monthly' ? '每月金額 (元)' : '單筆金額 (元)'}</label>
-                <input
-                  type="text"
-                  inputmode="numeric"
-                  value="${formattedAmt}"
-                  placeholder="0"
-                  onfocus="this.value = parseComma(this.value) || ''"
-                  onblur="updateItem(${idx}, 'amount', this.value)"
-                  onkeydown="if(event.key==='Enter'){this.blur();}"
-                  class="latte-input w-full px-2.5 py-1.5 text-right text-sm font-semibold"
-                />
-              </div>
-            </div>
+    <div class="stage-footer">
+      <button type="button" class="btn-secondary" onclick="goToStep(3)">← 上一步：目標試算</button>
+      <button type="button" class="btn-secondary" onclick="goToStep(1)">回到第 1 頁重新調整</button>
+    </div>
+  </section>
+</main>
 
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[11px] text-[#7A6557] mb-0.5">年化報酬率 (%)</label>
-                <input
-                  type="number"
-                  step="0.1"
-                  value="${item.rate}"
-                  onchange="updateItem(${idx}, 'rate', this.value)"
-                  onkeydown="if(event.key==='Enter'){this.blur();}"
-                  class="latte-input w-full px-2.5 py-1.5 text-right text-sm"
-                />
-              </div>
-              <div>
-                <label class="block text-[11px] text-[#7A6557] mb-0.5">累積年期 (年)</label>
-                <input
-                  type="number"
-                  step="1"
-                  value="${item.years}"
-                  onchange="updateItem(${idx}, 'years', this.value)"
-                  onkeydown="if(event.key==='Enter'){this.blur();}"
-                  class="latte-input w-full px-2.5 py-1.5 text-right text-sm"
-                />
-              </div>
-            </div>
+<footer>
+  財務工程｜個人化資金防護與目標配置系統<br />
+  本系統所有數值皆為依設定假設條件之數學試算結果，僅供個人財務規劃參考，不代表任何金融商品之未來績效或收益保證。
+</footer>
 
-            <div class="pt-2 border-t border-[#E6DCD0] flex items-center justify-between text-xs">
-              <span class="text-[#7A6557]">現金價值（未來預估）</span>
-              <span class="text-sm font-bold text-[#4A3B32]">${formatCurrency(fv)}</span>
-            </div>
-          </div>
-        `;
-      });
+<script>
+  function setTheme(name, btn) {
+    document.documentElement.setAttribute("data-theme", name);
+    document.querySelectorAll(".theme-dot").forEach((d) => d.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    recalcAll();
+  }
 
-      desktopBody.innerHTML = desktopHtml;
-      mobileBody.innerHTML = mobileHtml;
+  function goToStep(stepNum) {
+    document.querySelectorAll(".stage-card").forEach((c, i) => c.classList.toggle("active", i + 1 === stepNum));
+    document.querySelectorAll(".step-pill").forEach((p) => p.classList.toggle("active", parseInt(p.dataset.step, 10) === stepNum));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    recalcAll();
+  }
+
+  function parseMoney(id) {
+    const el = document.getElementById(id);
+    if (!el) return 0;
+    const raw = String(el.value).replace(/[^\d]/g, "");
+    return raw ? parseInt(raw, 10) : 0;
+  }
+
+  function fmtNum(n) { return Math.round(Number(n) || 0).toLocaleString("en-US"); }
+  function fmtCur(n) { const v = Math.round(Number(n) || 0); return (v < 0 ? "-$" : "$") + Math.abs(v).toLocaleString("en-US"); }
+
+  document.querySelectorAll(".money-input").forEach((inp) => {
+    inp.addEventListener("input", (e) => {
+      const d = e.target.value.replace(/[^\d]/g, "");
+      e.target.value = d ? parseInt(d, 10).toLocaleString("en-US") : "0";
+      recalcAll();
+    });
+    inp.addEventListener("focus", (e) => { if (e.target.value === "0") e.target.select(); });
+  });
+
+  function applyFoodHelper() {
+    const wd = parseFloat(document.getElementById("wkdayFood").value) || 0;
+    const we = parseFloat(document.getElementById("wkendFood").value) || 0;
+    document.getElementById("expFood").value = fmtNum(wd * 22 + we * 8);
+    recalcAll();
+  }
+
+  // 三池配置：比例% 與 金額$ 雙向自由調整
+  let alloc = { live: 60, inv: 30, ins: 10 };
+  let allocInputMode = "pct";
+
+  function setAllocInputMode(mode) {
+    allocInputMode = mode;
+    document.getElementById("btnModePct").classList.toggle("active", mode === "pct");
+    document.getElementById("btnModeAmt").classList.toggle("active", mode === "amt");
+    ["Live", "Inv", "Ins"].forEach((k) => {
+      const isPct = mode === "pct";
+      document.getElementById("pct" + k + "Num").disabled = !isPct;
+      document.getElementById("pct" + k + "Range").disabled = !isPct;
+      document.getElementById("amt" + k + "Input").disabled = isPct;
+    });
+  }
+
+  function syncAllocUI() {
+    ["Live", "Inv", "Ins"].forEach((k) => {
+      const key = k.toLowerCase();
+      document.getElementById("pct" + k + "Num").value = alloc[key];
+      document.getElementById("pct" + k + "Range").value = alloc[key];
+      document.getElementById("bar" + k).style.width = alloc[key] + "%";
+    });
+  }
+
+  function balanceFromKey(changedKey, val) {
+    val = Math.max(0, Math.min(100, val));
+    const [k1, k2] = ["live", "inv", "ins"].filter((k) => k !== changedKey);
+    alloc[changedKey] = val;
+    const rem = 100 - val;
+    if (rem === 0) { alloc[k1] = 0; alloc[k2] = 0; }
+    else {
+      const sum = alloc[k1] + alloc[k2];
+      if (sum === 0) { alloc[k1] = Math.ceil(rem / 2); alloc[k2] = rem - alloc[k1]; }
+      else { alloc[k1] = Math.round((alloc[k1] / sum) * rem); alloc[k2] = rem - alloc[k1]; }
     }
+    syncAllocUI();
+    recalcAll();
+  }
 
-    function saveAndCalc() {
-      state.targetGoal = Math.max(0, parseComma(document.getElementById('targetGoal').value));
-      state.lumpRate = parseFloat(document.getElementById('lumpRate').value) || 0;
-      state.lumpYears = parseFloat(document.getElementById('lumpYears').value) || 0;
-      state.pmtRate = parseFloat(document.getElementById('pmtRate').value) || 0;
-      state.pmtYears = parseFloat(document.getElementById('pmtYears').value) || 0;
-      saveState();
-      calculate();
-    }
+  function setPreset(l, v, s) { alloc = { live: l, inv: v, ins: s }; syncAllocUI(); recalcAll(); }
 
-    function calculate() {
-      const targetGoal = state.targetGoal || 0;
-      let futureTotal = 0;
-
-      const chartLabels = [];
-      const chartValues = [];
-      const chartColors = [];
-      const breakdownRows = [];
-
-      state.items.forEach((item, idx) => {
-        const fv = calcItemFutureValue(item);
-        futureTotal += fv;
-        const label = item.name && item.name.trim() ? item.name.trim() : `名目 ${idx + 1}`;
-        const color = LATTE_PALETTE[idx % LATTE_PALETTE.length];
-
-        if (fv > 0) {
-          chartLabels.push(label);
-          chartValues.push(Math.round(fv));
-          chartColors.push(color);
-        }
-
-        breakdownRows.push({
-          label,
-          value: fv,
-          pct: targetGoal > 0 ? (fv / targetGoal) * 100 : 0,
-          color,
-          isGap: false
-        });
-      });
-
-      const gap = Math.max(0, targetGoal - futureTotal);
-      const rate = targetGoal > 0 ? (futureTotal / targetGoal) * 100 : 0;
-
-      // Add Gap slice to Pie Chart & Breakdown
-      if (gap > 0) {
-        chartLabels.push('距目標尚差（缺口）');
-        chartValues.push(Math.round(gap));
-        chartColors.push(GAP_COLOR);
+  ["Live", "Inv", "Ins"].forEach((name) => {
+    const key = name.toLowerCase();
+    document.getElementById("pct" + name + "Num").addEventListener("input", (e) => balanceFromKey(key, parseInt(e.target.value, 10) || 0));
+    document.getElementById("pct" + name + "Range").addEventListener("input", (e) => balanceFromKey(key, parseInt(e.target.value, 10) || 0));
+    document.getElementById("amt" + name + "Input").addEventListener("input", (e) => {
+      const d = e.target.value.replace(/[^\d]/g, "");
+      const amtVal = d ? parseInt(d, 10) : 0;
+      e.target.value = amtVal.toLocaleString("en-US");
+      const totalInc = parseMoney("activeIncome") + parseMoney("passiveIncome");
+      if (totalInc > 0) {
+        const pct = Math.min(100, Math.round((amtVal / totalInc) * 100));
+        balanceFromKey(key, pct);
       }
+    });
+  });
 
-      breakdownRows.push({
-        label: '距目標尚差（缺口）',
-        value: gap,
-        pct: targetGoal > 0 ? (gap / targetGoal) * 100 : 0,
-        color: GAP_COLOR,
-        isGap: true
+  function applyActualExpToLive() {
+    const totalInc = parseMoney("activeIncome") + parseMoney("passiveIncome");
+    const expIds = ["expFood", "expHouse", "expTrans", "expLife", "expFun", "expLoan", "expParent", "expKid"];
+    const pureExp = expIds.reduce((s, id) => s + parseMoney(id), 0);
+    if (totalInc > 0) {
+      balanceFromKey("live", Math.min(100, Math.round((pureExp / totalInc) * 100)));
+    }
+  }
+
+  function toggleShield(el) {
+    setTimeout(() => el.classList.toggle("active", el.querySelector("input").checked), 0);
+  }
+
+  // 階段三：雙模式獨立資料結構（模式A輸入目標金額，模式B輸入每月可投入金額）
+  let s3Mode = "goal";
+  let goalsModeA = [
+    { id: 1, name: "購車／旅遊預備金", amount: 300000, years: 3, rate: 3.0, type: "spend" },
+    { id: 2, name: "成家／置產頭期款", amount: 1500000, years: 8, rate: 5.5, type: "spend" }
+  ];
+  let goalsModeB = [
+    { id: 101, name: "購車／旅遊專戶", monthly: 5000, years: 3, rate: 3.0, type: "spend" },
+    { id: 102, name: "長期資產累積專戶", monthly: 9000, years: 10, rate: 5.5, type: "cashflow" }
+  ];
+  let nextGoalId = 200;
+
+  function setS3Mode(mode) {
+    s3Mode = mode;
+    document.getElementById("btnS3GoalMode").classList.toggle("active", mode === "goal");
+    document.getElementById("btnS3CapMode").classList.toggle("active", mode === "capacity");
+    document.getElementById("s3CapBanner").style.display = mode === "capacity" ? "flex" : "none";
+    document.getElementById("s3ListTitle").textContent = mode === "goal"
+      ? "人生階段目標清單（輸入目標金額，反推每月所需提存）"
+      : "現況能力配置清單（輸入針對該筆目標之每月可投入金額）";
+    renderGoals();
+    recalcAll();
+  }
+
+  function escapeHtml(str) {
+    return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function renderGoals() {
+    const box = document.getElementById("goalListContainer");
+    box.innerHTML = "";
+    const list = s3Mode === "goal" ? goalsModeA : goalsModeB;
+    const moneyLabel = s3Mode === "goal" ? "目標金額" : "每月可投入金額";
+    const fieldKey = s3Mode === "goal" ? "amount" : "monthly";
+
+    list.forEach((g) => {
+      const row = document.createElement("div");
+      row.className = "goal-row-card";
+      row.innerHTML = `
+        <div class="goal-row-top">
+          <div class="goal-name-wrap">
+            <span class="mini-lbl">目標名稱</span>
+            <input type="text" class="text-input" value="${escapeHtml(g.name)}" placeholder="輸入完整目標名稱" oninput="updateGoal(${g.id},'name',this.value)" />
+          </div>
+          <button type="button" class="btn-del" onclick="removeGoal(${g.id})" ${list.length <= 1 ? "disabled style='opacity:0.4;'" : ""}>刪除</button>
+        </div>
+        <div class="goal-row-fields">
+          <div>
+            <span class="mini-lbl">${moneyLabel}</span>
+            <div class="money-field"><input type="text" class="money-input goal-amt-inp" value="${fmtNum(g[fieldKey])}" inputmode="numeric" /></div>
+          </div>
+          <div>
+            <span class="mini-lbl">目標期限（年）</span>
+            <input type="number" class="text-input" value="${g.years}" min="1" max="50" oninput="updateGoal(${g.id},'years',this.value)" />
+          </div>
+          <div>
+            <span class="mini-lbl">假設年化報酬（%）</span>
+            <input type="number" class="text-input" value="${g.rate}" min="0" max="20" step="0.5" oninput="updateGoal(${g.id},'rate',this.value)" />
+          </div>
+          <div>
+            <span class="mini-lbl">資金用途性質</span>
+            <select class="select-input" onchange="updateGoal(${g.id},'type',this.value)">
+              <option value="spend" ${g.type === "spend" ? "selected" : ""}>一次性提領（到期花掉）</option>
+              <option value="cashflow" ${g.type === "cashflow" ? "selected" : ""}>累積現金流（長期保留）</option>
+            </select>
+          </div>
+        </div>
+        <div class="goal-row-feedback" id="goalFb_${g.id}"></div>
+      `;
+      box.appendChild(row);
+      row.querySelector(".goal-amt-inp").addEventListener("input", (e) => {
+        const d = e.target.value.replace(/[^\d]/g, "");
+        const num = d ? parseInt(d, 10) : 0;
+        e.target.value = num.toLocaleString("en-US");
+        g[fieldKey] = num;
+        recalcAll();
+      });
+    });
+  }
+
+  function updateGoal(id, field, val) {
+    const list = s3Mode === "goal" ? goalsModeA : goalsModeB;
+    const g = list.find((x) => x.id === id);
+    if (!g) return;
+    if (field === "years") g.years = Math.max(1, Math.min(50, parseInt(val, 10) || 1));
+    else if (field === "rate") g.rate = Math.max(0, Math.min(25, parseFloat(val) || 0));
+    else g[field] = val;
+    recalcAll();
+  }
+
+  function addGoalRow() {
+    if (s3Mode === "goal") {
+      goalsModeA.push({ id: nextGoalId++, name: "退休自由現金流本金", amount: 3000000, years: 15, rate: 6.0, type: "cashflow" });
+    } else {
+      goalsModeB.push({ id: nextGoalId++, name: "退休現金流專戶", monthly: 4000, years: 15, rate: 6.0, type: "cashflow" });
+    }
+    renderGoals();
+    recalcAll();
+  }
+
+  function removeGoal(id) {
+    if (s3Mode === "goal") {
+      if (goalsModeA.length <= 1) return;
+      goalsModeA = goalsModeA.filter((x) => x.id !== id);
+    } else {
+      if (goalsModeB.length <= 1) return;
+      goalsModeB = goalsModeB.filter((x) => x.id !== id);
+    }
+    renderGoals();
+    recalcAll();
+  }
+
+  document.getElementById("payoutRateNum").addEventListener("input", recalcAll);
+
+  function renderSvgPie(svgId, slices) {
+    const svg = document.getElementById(svgId);
+    if (!svg) return;
+    const cx = 64, cy = 64, r = 52;
+    const total = slices.reduce((s, it) => s + Math.max(0, it.val), 0);
+    svg.innerHTML = "";
+    if (total <= 0) { svg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--bg-pill)" />`; return; }
+    let start = -Math.PI / 2;
+    slices.forEach((it) => {
+      const v = Math.max(0, it.val);
+      if (!v) return;
+      const ang = (v / total) * Math.PI * 2;
+      if (ang >= Math.PI * 1.999) {
+        const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        c.setAttribute("cx", cx); c.setAttribute("cy", cy); c.setAttribute("r", r); c.setAttribute("fill", it.color);
+        svg.appendChild(c); return;
+      }
+      const end = start + ang;
+      const x1 = cx + r * Math.cos(start), y1 = cy + r * Math.sin(start);
+      const x2 = cx + r * Math.cos(end), y2 = cy + r * Math.sin(end);
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${ang > Math.PI ? 1 : 0} 1 ${x2} ${y2} Z`);
+      p.setAttribute("fill", it.color);
+      svg.appendChild(p);
+      start = end;
+    });
+  }
+
+  let snap = {};
+
+  function recalcAll() {
+    const activeInc = parseMoney("activeIncome");
+    const passiveInc = parseMoney("passiveIncome");
+    const totalInc = activeInc + passiveInc;
+
+    const expIds = ["expFood", "expHouse", "expTrans", "expLife", "expFun", "expLoan", "expParent", "expKid"];
+    const pureExp = expIds.reduce((s, id) => s + parseMoney(id), 0);
+    const existingIns = parseMoney("existingIns");
+    const nowSurplus = totalInc - pureExp - existingIns;
+
+    // 第一頁即時收支統計卡
+    document.getElementById("s1TotalInc").textContent = fmtCur(totalInc);
+    document.getElementById("s1IncSplit").textContent = `固定薪資 ${fmtCur(activeInc)} ＋ 被動收入 ${fmtCur(passiveInc)}`;
+    document.getElementById("s1TotalExp").textContent = fmtCur(pureExp);
+    document.getElementById("s1ExpPct").textContent = `佔每月總收入 ${totalInc > 0 ? ((pureExp / totalInc) * 100).toFixed(1) : "0.0"}%`;
+    document.getElementById("s1Surplus").textContent = fmtCur(nowSurplus);
+    document.getElementById("s1SurplusSub").textContent = nowSurplus >= 0 ? "扣除純生活開銷與現有保費後剩餘" : "目前日常支出已超出每月總收入";
+
+    // 三池目標金額
+    const goalLiveAmt = Math.round((totalInc * alloc.live) / 100);
+    const goalInvAmt = Math.round((totalInc * alloc.inv) / 100);
+    const goalInsAmt = totalInc - goalLiveAmt - goalInvAmt;
+
+    if (document.activeElement !== document.getElementById("amtLiveInput")) document.getElementById("amtLiveInput").value = fmtNum(goalLiveAmt);
+    if (document.activeElement !== document.getElementById("amtInvInput")) document.getElementById("amtInvInput").value = fmtNum(goalInvAmt);
+    if (document.activeElement !== document.getElementById("amtInsInput")) document.getElementById("amtInsInput").value = fmtNum(goalInsAmt);
+
+    const happyFloor = parseMoney("happyFloor");
+    const currentCash = parseMoney("currentCash");
+    const safetyTarget = happyFloor + pureExp * 6;
+    const deployableCash = Math.max(0, currentCash - safetyTarget);
+
+    document.getElementById("safetyTarget").textContent = fmtCur(safetyTarget);
+    document.getElementById("deployableCashText").textContent = currentCash >= safetyTarget
+      ? `安全水位已達標！可安心配置餘額：${fmtCur(deployableCash)}`
+      : `距離安全水位尚差：${fmtCur(safetyTarget - currentCash)}`;
+    document.getElementById("s1Takeaway").textContent = currentCash >= safetyTarget
+      ? `重點：安全水位已達標，尚有 ${fmtCur(deployableCash)} 可投入長期目標配置`
+      : `重點：建議優先補足安全水位差額 ${fmtCur(safetyTarget - currentCash)}，確保緊急預備金充足`;
+
+    // 記憶膠囊列
+    document.getElementById("mem2TotalInc").textContent = fmtCur(totalInc);
+    document.getElementById("mem2PureExp").textContent = fmtCur(pureExp);
+    document.getElementById("mem2InsBudget").textContent = fmtCur(goalInsAmt) + "/月";
+    document.getElementById("mem2ExistIns").textContent = fmtCur(existingIns) + "/月";
+    document.getElementById("mem3Deployable").textContent = fmtCur(deployableCash);
+    document.getElementById("mem3MonthlyInv").textContent = fmtCur(goalInvAmt);
+    document.getElementById("mem3Passive").textContent = fmtCur(passiveInc) + "/月";
+    document.getElementById("mem3PureExp").textContent = fmtCur(pureExp) + "/月";
+
+    // 階段二：八大防護罩
+    const dailyWage = Math.round(activeInc / 30);
+    const tenDayLoss = dailyWage * 10;
+    document.getElementById("dailyWage").textContent = fmtCur(dailyWage) + " / 日";
+    document.getElementById("tenDayLoss").textContent = fmtCur(tenDayLoss);
+    document.getElementById("s2Takeaway").textContent = `結論：請假 10 天薪資減損 ${fmtCur(tenDayLoss)}，尚不含自費醫材與長期照護費用`;
+    document.getElementById("insBudgetCompare").textContent = `${fmtCur(goalInsAmt)} / ${fmtCur(existingIns)}`;
+    const insGap = goalInsAmt - existingIns;
+    document.getElementById("insBudgetDiffText").textContent = insGap > 0
+      ? `尚有 ${fmtCur(insGap)}/月 預算空間可強化防護`
+      : insGap === 0 ? "目前保費支出與目標防護預算完全吻合" : `目前保費高於目標預算 ${fmtCur(Math.abs(insGap))}/月`;
+
+    const basicChecked = document.querySelectorAll(".basic-chk:checked").length;
+    const advChecked = document.querySelectorAll(".adv-chk:checked").length;
+    const totalChecked = basicChecked + advChecked;
+    const shieldPct = Math.round((totalChecked / 8) * 100);
+    document.getElementById("shieldDonutCircle").style.strokeDashoffset = 326.72 - (shieldPct / 100) * 326.72;
+    document.getElementById("shieldDonutText").textContent = `${shieldPct}%`;
+    document.getElementById("shieldDonutSub").textContent = `${totalChecked} / 8 項完成`;
+    document.getElementById("shieldLayerSub").textContent = `基礎 ${basicChecked}/4 ｜ 高階 ${advChecked}/4`;
+    document.getElementById("basicShieldCount").textContent = `已完成 ${basicChecked} / 4`;
+    document.getElementById("advShieldCount").textContent = `已完成 ${advChecked} / 4`;
+
+    // 階段三：依模式 A 或模式 B 分流精算
+    const payoutRate = Math.max(0.5, parseFloat(document.getElementById("payoutRateNum").value) || 5.0);
+    const alertEl = document.getElementById("s3MainAlert");
+
+    document.getElementById("capStartCash").textContent = fmtCur(deployableCash);
+    document.getElementById("capMonthlyAmt").textContent = fmtCur(goalInvAmt) + " / 月";
+
+    let realizedGoalCashflowPrincipal = 0;
+    let surplusEarningAsset = 0;
+    let reportGoalLines = [];
+    let reportBottomSummary = "";
+
+    if (s3Mode === "goal") {
+      // 模式 A：輸入目標金額，逆向反推每月應提存金額
+      let totalGoalAmount = 0;
+      let totalReqPmt = 0;
+      const pmtMap = {};
+      goalsModeA.forEach((g) => {
+        totalGoalAmount += g.amount;
+        const m = g.years * 12;
+        const rM = (g.rate / 100) / 12;
+        const pmt = g.amount > 0 ? Math.round(rM > 0 ? (g.amount * rM) / (Math.pow(1 + rM, m) - 1) : g.amount / m) : 0;
+        pmtMap[g.id] = pmt;
+        totalReqPmt += pmt;
       });
 
-      // Update KPI & Totals
-      document.getElementById('kpiFutureTotal').textContent = formatCurrency(futureTotal);
-      document.getElementById('kpiGap').textContent = formatCurrency(gap);
-      document.getElementById('kpiRate').textContent = rate.toFixed(1) + '%';
-      document.getElementById('kpiProgressBar').style.width = Math.min(100, Math.max(0, rate)) + '%';
-      document.getElementById('tableTotalFuture').textContent = formatCurrency(futureTotal);
-      document.getElementById('mobileTotalFuture').textContent = formatCurrency(futureTotal);
+      const sortedGoals = [...goalsModeA].sort((a, b) => a.years - b.years);
+      const maxYears = Math.max(...goalsModeA.map((g) => g.years), 1);
+      let bal = deployableCash;
+      const statusMap = {};
 
-      // Update Gap Reverse Calculators
-      const reqLump = calcRequiredLumpSum(gap, state.lumpRate, state.lumpYears);
-      const reqPmt = calcRequiredMonthlyPmt(gap, state.pmtRate, state.pmtYears);
-      document.getElementById('resLumpSum').textContent = formatCurrency(reqLump);
-      document.getElementById('resMonthlyPmt').textContent = formatCurrency(reqPmt);
+      for (let m = 1; m <= maxYears * 12; m++) {
+        const activeGoal = sortedGoals.find((g) => g.years * 12 >= m) || sortedGoals[sortedGoals.length - 1];
+        const rStep = activeGoal ? (activeGoal.rate / 100) / 12 : 0.05 / 12;
+        bal = bal * (1 + rStep) + goalInvAmt;
 
-      // Render Breakdown List
-      renderBreakdown(breakdownRows);
-
-      // Render Pie Chart
-      renderChart(chartLabels, chartValues, chartColors);
-    }
-
-    function renderBreakdown(rows) {
-      const container = document.getElementById('breakdownList');
-      container.innerHTML = rows.map(row => {
-        if (row.isGap) {
-          return `
-            <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-[#FACC15] border border-[#EAB308] text-[#1E3A8A] font-bold">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="w-3 h-3 rounded-sm bg-[#1E3A8A] shrink-0"></span>
-                <span class="truncate">${escapeHtml(row.label)}</span>
-              </div>
-              <div class="text-right shrink-0 ml-2">
-                <span>${formatCurrency(row.value)}</span>
-                <span class="text-xs ml-1.5">(${row.pct.toFixed(1)}%)</span>
-              </div>
-            </div>
-          `;
-        }
-        return `
-          <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-[#FAF6F0]">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-3 h-3 rounded-sm shrink-0 border border-[#C7B5A1]" style="background-color: ${row.color}"></span>
-              <span class="truncate text-[#4A3B32]">${escapeHtml(row.label)}</span>
-            </div>
-            <div class="text-right shrink-0 ml-2 text-[#5C493E] font-medium">
-              <span>${formatCurrency(row.value)}</span>
-              <span class="text-xs text-[#8C6D59] ml-1.5">(${row.pct.toFixed(1)}%)</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderChart(labels, values, colors) {
-      const ctx = document.getElementById('goalPieChart').getContext('2d');
-
-      const displayLabels = labels.length > 0 ? labels : ['尚無資料'];
-      const displayValues = values.length > 0 ? values : [1];
-      const displayColors = colors.length > 0 ? colors : ['#EFE7DC'];
-
-      if (pieChart) {
-        pieChart.data.labels = displayLabels;
-        pieChart.data.datasets[0].data = displayValues;
-        pieChart.data.datasets[0].backgroundColor = displayColors;
-        pieChart.update();
-        return;
-      }
-
-      pieChart = new Chart(ctx, {
-        type: 'pie',
-        data: {
-          labels: displayLabels,
-          datasets: [{
-            data: displayValues,
-            backgroundColor: displayColors,
-            borderColor: '#FFFFFF',
-            borderWidth: 2,
-            hoverOffset: 8
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: {
-              position: 'bottom',
-              labels: {
-                color: '#4A3B32',
-                font: {
-                  family: "'Noto Sans TC', sans-serif",
-                  size: 12,
-                  weight: '500'
-                },
-                padding: 14,
-                usePointStyle: true,
-                pointStyle: 'circle'
-              }
-            },
-            tooltip: {
-              backgroundColor: '#3D312A',
-              titleColor: '#FAF6F0',
-              bodyColor: '#FAF6F0',
-              padding: 10,
-              cornerRadius: 8,
-              callbacks: {
-                label: function(context) {
-                  if (labels.length === 0) return ' 請輸入目標或準備金額';
-                  const val = context.parsed || 0;
-                  const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                  const pct = total > 0 ? ((val / total) * 100).toFixed(1) : '0.0';
-                  return ` ${context.label}：$${val.toLocaleString('en-US')} (${pct}%)`;
-                }
-              }
+        goalsModeA.forEach((g) => {
+          if (g.years * 12 === m) {
+            const avail = Math.round(bal);
+            if (bal >= g.amount) {
+              statusMap[g.id] = { ok: true, gap: 0, avail };
+              if (g.type === "spend") bal -= g.amount;
+              else realizedGoalCashflowPrincipal += g.amount;
+            } else {
+              statusMap[g.id] = { ok: false, gap: Math.round(g.amount - bal), avail };
+              if (g.type === "spend") bal = 0;
+              else realizedGoalCashflowPrincipal += avail;
             }
           }
+        });
+      }
+
+      goalsModeA.forEach((g) => {
+        const fb = document.getElementById(`goalFb_${g.id}`);
+        if (fb) {
+          const typeTag = g.type === "spend" ? "一次性提領（到期花掉，不計入被動現金流）" : "長期現金流本金（計入被動現金流）";
+          fb.innerHTML = `<span style="color:var(--text-muted);">${typeTag}</span>
+            <strong style="color:var(--primary-dark);">此項需每月提存：${fmtCur(pmtMap[g.id])} / 月</strong>`;
         }
       });
+
+      surplusEarningAsset = Math.max(0, Math.round(bal) - realizedGoalCashflowPrincipal);
+      const totalEarningAsset = realizedGoalCashflowPrincipal + surplusEarningAsset;
+      const pmtGap = totalReqPmt - goalInvAmt;
+
+      document.getElementById("s3Card1Label").textContent = "目標總需金額 ／ 每月建議提存";
+      document.getElementById("s3Card1Val").innerHTML = pmtGap > 0
+        ? `<span style="color:var(--accent-red);">${fmtCur(totalReqPmt)} / 月</span>`
+        : `${fmtCur(totalReqPmt)} / 月`;
+      document.getElementById("s3Card1Sub").textContent = `全部目標加總金額：${fmtCur(totalGoalAmount)}`;
+
+      document.getElementById("s3Card2Label").textContent = "扣除一次性目標後，預估生息資產";
+      document.getElementById("s3Card2Val").textContent = fmtCur(totalEarningAsset);
+      document.getElementById("s3Card2Sub").textContent = `現金流目標本金 ${fmtCur(realizedGoalCashflowPrincipal)} ＋ 結餘 ${fmtCur(surplusEarningAsset)}`;
+
+      if (pmtGap > 0) {
+        alertEl.className = "alert-box alert-red";
+        alertEl.innerHTML = `
+          <div><strong>⚠️ 目標資金與每月提存缺口提醒：</strong></div>
+          <div style="margin-top:4px;">所有目標總需金額為 <span class="red-big">${fmtCur(totalGoalAmount)}</span>，達成全部目標每月共需提存 <span class="red-big">${fmtCur(totalReqPmt)}</span>。</div>
+          <div style="margin-top:4px;">對比目前第一頁累積預算（${fmtCur(goalInvAmt)}/月），每月尚有提存缺口 <span class="red-big">${fmtCur(pmtGap)} / 月</span>（建議增加累積比例或延長目標期限）。</div>
+        `;
+      } else {
+        alertEl.className = "alert-box alert-green";
+        alertEl.innerHTML = `<strong>目標配置充足：</strong>所有目標總需金額 <strong>${fmtCur(totalGoalAmount)}</strong>，每月建議提存 <strong>${fmtCur(totalReqPmt)}</strong>，目前每月預算（${fmtCur(goalInvAmt)}）已可完全支應（尚有 ${fmtCur(Math.abs(pmtGap))}/月 餘裕）。`;
+      }
+
+      reportGoalLines = goalsModeA.map((g, i) => {
+        const gs = statusMap[g.id];
+        const txt = gs && gs.ok ? "可如期達成" : `屆時缺口 ${fmtCur(gs ? gs.gap : 0)}`;
+        return `${i + 1}. 【${g.type === "spend" ? "一次性支出" : "現金流保留"}】${g.name}（${g.years}年後 / 目標 ${fmtCur(g.amount)} / 年化 ${g.rate}%）→ ${txt}`;
+      });
+      reportBottomSummary = `達成全部目標每月建議提存：${fmtCur(totalReqPmt)}/月（目前累積預算：${fmtCur(goalInvAmt)}/月）`;
+    } else {
+      // 模式 B：輸入針對該筆目標之每月可投入金額 ＋ 計算時間軸重疊期間投入總計 ＋ 超出可投資預算紅色大字標示
+      const maxYearsB = Math.max(...goalsModeB.map((g) => g.years), 1);
+      let peakMonthlyInvest = 0;
+      let overlapYearsList = [];
+
+      // 逐年檢查重疊期間的每月投入金額總計
+      for (let y = 1; y <= maxYearsB; y++) {
+        const activeThisYear = goalsModeB.filter((g) => g.years >= y);
+        const sumMonthlyThisYear = activeThisYear.reduce((s, g) => s + g.monthly, 0);
+        if (sumMonthlyThisYear > peakMonthlyInvest) {
+          peakMonthlyInvest = sumMonthlyThisYear;
+        }
+        if (sumMonthlyThisYear > goalInvAmt) {
+          overlapYearsList.push({ year: y, sum: sumMonthlyThisYear, over: sumMonthlyThisYear - goalInvAmt });
+        }
+      }
+
+      // 計算每筆目標期滿各自累積的金額
+      let totalSpentOut = 0;
+      const goalAccumMap = {};
+      goalsModeB.forEach((g) => {
+        const m = g.years * 12;
+        const rM = (g.rate / 100) / 12;
+        const fv = g.monthly > 0 ? Math.round(rM > 0 ? g.monthly * ((Math.pow(1 + rM, m) - 1) / rM) : g.monthly * m) : 0;
+        goalAccumMap[g.id] = fv;
+
+        if (g.type === "spend") {
+          totalSpentOut += fv;
+        } else {
+          realizedGoalCashflowPrincipal += fv;
+        }
+
+        const fb = document.getElementById(`goalFb_${g.id}`);
+        if (fb) {
+          const typeTag = g.type === "spend" ? "一次性提領（到期花掉，不計入被動現金流）" : "長期現金流本金（計入被動現金流）";
+          fb.innerHTML = `<span style="color:var(--text-muted);">${typeTag}</span>
+            <strong style="color:var(--primary-dark);">每月投入 ${fmtCur(g.monthly)}，${g.years} 年後期滿預估累積：${fmtCur(fv)}</strong>`;
+        }
+      });
+
+      // 期初可投入餘額依平均報酬滾存至最長期限，並計入結餘生息資產
+      const avgRateB = goalsModeB.reduce((s, g) => s + g.rate, 0) / goalsModeB.length;
+      const fvInitialCash = Math.round(deployableCash * Math.pow(1 + (avgRateB / 100) / 12, maxYearsB * 12));
+      surplusEarningAsset = fvInitialCash;
+      const totalEarningAsset = realizedGoalCashflowPrincipal + surplusEarningAsset;
+      const overBudgetAmt = peakMonthlyInvest - goalInvAmt;
+
+      document.getElementById("s3Card1Label").textContent = "重疊期間最高每月投入總計";
+      document.getElementById("s3Card1Val").innerHTML = overBudgetAmt > 0
+        ? `<span style="color:var(--accent-red); font-size:1.5rem; font-weight:800;">${fmtCur(peakMonthlyInvest)} / 月</span>`
+        : `${fmtCur(peakMonthlyInvest)} / 月`;
+      document.getElementById("s3Card1Sub").textContent = `第 1 頁可投資預算上限：${fmtCur(goalInvAmt)} / 月`;
+
+      document.getElementById("s3Card2Label").textContent = "扣除一次性目標後，期滿保留生息資產";
+      document.getElementById("s3Card2Val").textContent = fmtCur(totalEarningAsset);
+      document.getElementById("s3Card2Sub").textContent = `已扣除到期花掉之一次性支出 ${fmtCur(totalSpentOut)}`;
+
+      if (overBudgetAmt > 0) {
+        const minOverYear = overlapYearsList[0].year;
+        const maxOverYear = overlapYearsList[overlapYearsList.length - 1].year;
+        const periodTxt = minOverYear === maxOverYear ? `第 ${minOverYear} 年` : `第 ${minOverYear} ～ ${maxOverYear} 年`;
+        alertEl.className = "alert-box alert-red";
+        alertEl.innerHTML = `
+          <div><strong>⚠️ 重疊期間投入金額超出可投資預算警示：</strong></div>
+          <div style="margin-top:4px;">在 <span class="red-big">${periodTxt}</span> 多個目標同時執行期間，每月合計需投入 <span class="red-big">${fmtCur(peakMonthlyInvest)} / 月</span>。</div>
+          <div style="margin-top:4px;">已超過第 1 頁設定的可投資部分（${fmtCur(goalInvAmt)}/月）達 <span class="red-big">${fmtCur(overBudgetAmt)} / 月</span>！請調降單筆投入金額或提高第 1 頁資產累積比例。</div>
+        `;
+      } else {
+        alertEl.className = "alert-box alert-green";
+        alertEl.innerHTML = `<strong>預算配置安全無超支：</strong>所有目標在時間軸重疊期間，最高每月合計投入為 <strong>${fmtCur(peakMonthlyInvest)} / 月</strong>，未超過第 1 頁可投資預算（<strong>${fmtCur(goalInvAmt)} / 月</strong>），每月尚有 <strong>${fmtCur(Math.abs(overBudgetAmt))}</strong> 可彈性運用。`;
+      }
+
+      reportGoalLines = goalsModeB.map((g, i) => {
+        return `${i + 1}. 【${g.type === "spend" ? "一次性支出" : "現金流保留"}】${g.name}（月投 ${fmtCur(g.monthly)} × ${g.years}年 / 年化 ${g.rate}%）→ 期滿預估累積 ${fmtCur(goalAccumMap[g.id])}`;
+      });
+      reportBottomSummary = overBudgetAmt > 0
+        ? `重疊期最高月投入 ${fmtCur(peakMonthlyInvest)}/月（超出可投資預算 ${fmtCur(overBudgetAmt)}/月）`
+        : `重疊期最高月投入 ${fmtCur(peakMonthlyInvest)}/月（符合可投資預算 ${fmtCur(goalInvAmt)}/月）`;
     }
 
-    function resetToSample() {
-      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      saveState();
-      syncInputsFromState();
-      renderItems();
-      calculate();
-    }
+    // 月被動現金流組成明細拆解
+    const fromGoalMonthly = Math.round((realizedGoalCashflowPrincipal * (payoutRate / 100)) / 12);
+    const fromSurplusMonthly = Math.round((surplusEarningAsset * (payoutRate / 100)) / 12);
+    const totalMonthlyPassive = passiveInc + fromGoalMonthly + fromSurplusMonthly;
+    const coverPct = pureExp > 0 ? ((totalMonthlyPassive / pureExp) * 100).toFixed(1) : "100.0";
 
-    function clearAllValues() {
-      state.targetGoal = 0;
-      state.items = state.items.map(item => ({ ...item, amount: 0 }));
-      saveState();
-      syncInputsFromState();
-      renderItems();
-      calculate();
-    }
+    document.getElementById("s3Card3Val").textContent = `${fmtCur(totalMonthlyPassive)} / 月 (${coverPct}%)`;
+    document.getElementById("s3Card3Sub").textContent = `以現金流折算年化率 ${payoutRate.toFixed(1)}% 換算`;
 
-    function syncInputsFromState() {
-      document.getElementById('targetGoal').value = formatComma(state.targetGoal);
-      document.getElementById('lumpRate').value = state.lumpRate;
-      document.getElementById('lumpYears').value = state.lumpYears;
-      document.getElementById('pmtRate').value = state.pmtRate;
-      document.getElementById('pmtYears').value = state.pmtYears;
-    }
+    document.getElementById("pbExisting").textContent = `${fmtCur(passiveInc)} / 月`;
+    document.getElementById("pbGoalCashflow").textContent = `${fmtCur(fromGoalMonthly)} / 月`;
+    document.getElementById("pbSurplusCashflow").textContent = `${fmtCur(fromSurplusMonthly)} / 月`;
+    document.getElementById("pbCoverPct").textContent = `${coverPct}%`;
+    document.getElementById("pbTotal").textContent = `${fmtCur(totalMonthlyPassive)} / 月`;
 
-    // Initialize on load
-    window.addEventListener('DOMContentLoaded', () => {
-      syncInputsFromState();
-      renderItems();
-      calculate();
+    // 階段四評估書同步
+    const actShare = totalInc > 0 ? ((activeInc / totalInc) * 100).toFixed(1) : "0.0";
+    const pasShare = totalInc > 0 ? ((passiveInc / totalInc) * 100).toFixed(1) : "0.0";
+    document.getElementById("repActiveInc").textContent = fmtCur(activeInc);
+    document.getElementById("repActivePct").textContent = `佔總收入 ${actShare}%`;
+    document.getElementById("repPassiveInc").textContent = fmtCur(passiveInc);
+    document.getElementById("repPassivePct").textContent = `佔總收入 ${pasShare}%`;
+    document.getElementById("repTotalInc").textContent = fmtCur(totalInc);
+
+    const nowLivePct = totalInc > 0 ? (pureExp / totalInc) * 100 : 0;
+    const nowInsPct = totalInc > 0 ? (existingIns / totalInc) * 100 : 0;
+    const nowInvPct = totalInc > 0 ? (nowSurplus / totalInc) * 100 : 0;
+
+    document.getElementById("legNowLive").textContent = `${nowLivePct.toFixed(1)}%`;
+    document.getElementById("legNowInv").textContent = `${nowInvPct.toFixed(1)}%`;
+    document.getElementById("legNowIns").textContent = `${nowInsPct.toFixed(1)}%`;
+    document.getElementById("legGoalLive").textContent = `${alloc.live}%`;
+    document.getElementById("legGoalInv").textContent = `${alloc.inv}%`;
+    document.getElementById("legGoalIns").textContent = `${alloc.ins}%`;
+
+    const st = getComputedStyle(document.documentElement);
+    const cLive = st.getPropertyValue("--color-live").trim();
+    const cInv = st.getPropertyValue("--color-inv").trim();
+    const cIns = st.getPropertyValue("--color-ins").trim();
+
+    renderSvgPie("pieNowSvg", [{ val: pureExp, color: cLive }, { val: nowSurplus, color: cInv }, { val: existingIns, color: cIns }]);
+    renderSvgPie("pieGoalSvg", [{ val: alloc.live, color: cLive }, { val: alloc.inv, color: cInv }, { val: alloc.ins, color: cIns }]);
+
+    const fmtDiffRow = (a, b) => {
+      const d = b - a, dp = totalInc > 0 ? ((d / totalInc) * 100).toFixed(1) : "0.0";
+      return `${d >= 0 ? "+" : ""}${fmtCur(d)} (${Number(dp) >= 0 ? "+" : ""}${dp}%)`;
+    };
+
+    document.getElementById("repLiveNow").textContent = `${fmtCur(pureExp)} (${nowLivePct.toFixed(1)}%)`;
+    document.getElementById("repLiveGoal").textContent = `${fmtCur(goalLiveAmt)} (${alloc.live}%)`;
+    document.getElementById("repLiveDiff").textContent = fmtDiffRow(pureExp, goalLiveAmt);
+
+    document.getElementById("repInsNow").textContent = `${fmtCur(existingIns)} (${nowInsPct.toFixed(1)}%)`;
+    document.getElementById("repInsGoal").textContent = `${fmtCur(goalInsAmt)} (${alloc.ins}%)`;
+    document.getElementById("repInsDiff").textContent = fmtDiffRow(existingIns, goalInsAmt);
+
+    document.getElementById("repInvNow").textContent = `${fmtCur(nowSurplus)} (${nowInvPct.toFixed(1)}%)`;
+    document.getElementById("repInvGoal").textContent = `${fmtCur(goalInvAmt)} (${alloc.inv}%)`;
+    document.getElementById("repInvDiff").textContent = fmtDiffRow(nowSurplus, goalInvAmt);
+
+    const dCash = currentCash - safetyTarget;
+    document.getElementById("repCashNow").textContent = fmtCur(currentCash);
+    document.getElementById("repCashGoal").textContent = fmtCur(safetyTarget);
+    document.getElementById("repCashDiff").textContent = `${dCash >= 0 ? "+" : ""}${fmtCur(dCash)}`;
+
+    document.getElementById("repGoalsSummaryBox").innerHTML = `
+      <strong>目標配置與八大防護執行彙整（${s3Mode === "goal" ? "模式 A：目標導向回推" : "模式 B：現況能力推算"}）：</strong><br />
+      ${reportGoalLines.map((l) => l.replace(/→ (.*)$/, "→ <strong>$1</strong>")).join("<br />")}
+      <div style="margin-top:6px; padding-top:6px; border-top:1px dashed var(--border);">
+• <strong>${reportBottomSummary}</strong><br />
+• 預估合計月被動現金流（折算率 ${payoutRate.toFixed(1)}%）：<strong>${fmtCur(totalMonthlyPassive)} / 月</strong>（抵繳生活低消 ${coverPct}%） ｜ 八大防護完成度：<strong>${totalChecked} / 8 項</strong>（基礎 ${basicChecked}/4 ｜ 高階 ${advChecked}/4）
+      </div>
+    `;
+
+    snap = {
+      activeInc, passiveInc, totalInc, actShare, pasShare, pureExp, existingIns, nowSurplus,
+      goalLiveAmt, goalInsAmt, goalInvAmt, nowLivePct, nowInsPct, nowInvPct, alloc: { ...alloc },
+      currentCash, safetyTarget, dCash, totalChecked, basicChecked, advChecked,
+      totalMonthlyPassive, coverPct, payoutRate,
+      reportGoalLines, reportBottomSummary
+    };
+  }
+
+  function downloadReportPNG() {
+    const st = getComputedStyle(document.documentElement);
+    const v = (k) => st.getPropertyValue(k).trim();
+    const scale = 2, W = 880, H = 820 + snap.reportGoalLines.length * 26;
+    const canvas = document.createElement("canvas");
+    canvas.width = W * scale; canvas.height = H * scale;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
+    const font = '-apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif';
+
+    const rr = (x, y, w, h, r, fill, stroke) => {
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.2; ctx.stroke(); }
+    };
+
+    ctx.fillStyle = v("--bg-page"); ctx.fillRect(0, 0, W, H);
+    rr(26, 24, W - 52, H - 48, 16, v("--bg-card"), v("--border"));
+
+    ctx.fillStyle = v("--primary-dark"); ctx.font = `bold 24px ${font}`;
+    ctx.fillText("財務工程｜個人資金防護與目標配置評估書", 54, 72);
+    ctx.fillStyle = v("--text-muted"); ctx.font = `13px ${font}`;
+    ctx.fillText("本評估書為依設定假設條件之數學試算結果，僅供個人財務規劃參考，不代表任何商品績效保證", 54, 96);
+
+    [
+      ["每月固定收入（主動薪資）", fmtCur(snap.activeInc), `佔總收入 ${snap.actShare}%`],
+      ["每月被動收入（股息／租金）", fmtCur(snap.passiveInc), `佔總收入 ${snap.pasShare}%`],
+      ["每月可支配總收入（計算基準）", fmtCur(snap.totalInc), "全站配置比例之計算分母"]
+    ].forEach((c, i) => {
+      const cx = 54 + i * 262;
+      rr(cx, 116, 246, 90, 10, v("--bg-sub"), v("--border"));
+      ctx.fillStyle = v("--text-muted"); ctx.font = `600 12.5px ${font}`; ctx.fillText(c[0], cx + 14, 140);
+      ctx.fillStyle = v("--primary-dark"); ctx.font = `bold 21px ${font}`; ctx.fillText(c[1], cx + 14, 170);
+      ctx.fillStyle = v("--text-muted"); ctx.font = `12px ${font}`; ctx.fillText(c[2], cx + 14, 192);
     });
-  </script>
+
+    const drawPie = (cx, cy, r, slices) => {
+      const tot = slices.reduce((s, x) => s + Math.max(0, x.val), 0);
+      if (!tot) { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = v("--border"); ctx.fill(); return; }
+      let a = -Math.PI / 2;
+      slices.forEach((x) => {
+        const val = Math.max(0, x.val); if (!val) return;
+        const ang = (val / tot) * Math.PI * 2;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, a, a + ang); ctx.closePath();
+        ctx.fillStyle = x.color; ctx.fill(); a += ang;
+      });
+    };
+
+    const cLive = v("--color-live"), cInv = v("--color-inv"), cIns = v("--color-ins");
+    rr(54, 224, 376, 150, 10, v("--bg-sub"), v("--border"));
+    drawPie(135, 299, 50, [{ val: snap.pureExp, color: cLive }, { val: snap.nowSurplus, color: cInv }, { val: snap.existingIns, color: cIns }]);
+    ctx.fillStyle = v("--text-main"); ctx.font = `bold 14.5px ${font}`; ctx.fillText("目前現況資金分佈", 210, 262);
+    [[cLive, `生活開銷：${snap.nowLivePct.toFixed(1)}%`], [cInv, `收支結餘：${snap.nowInvPct.toFixed(1)}%`], [cIns, `現有防護：${snap.nowInsPct.toFixed(1)}%`]].forEach((it, idx) => {
+      ctx.fillStyle = it[0]; ctx.beginPath(); ctx.arc(216, 286 + idx * 24, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = v("--text-main"); ctx.font = `13.5px ${font}`; ctx.fillText(it[1], 228, 291 + idx * 24);
+    });
+
+    rr(448, 224, 376, 150, 10, v("--bg-sub"), v("--border"));
+    drawPie(529, 299, 50, [{ val: snap.alloc.live, color: cLive }, { val: snap.alloc.inv, color: cInv }, { val: snap.alloc.ins, color: cIns }]);
+    ctx.fillStyle = v("--text-main"); ctx.font = `bold 14.5px ${font}`; ctx.fillText("工程目標配置比例", 604, 262);
+    [[cLive, `生活開銷池：${snap.alloc.live}%`], [cInv, `資產累積池：${snap.alloc.inv}%`], [cIns, `風險防護池：${snap.alloc.ins}%`]].forEach((it, idx) => {
+      ctx.fillStyle = it[0]; ctx.beginPath(); ctx.arc(610, 286 + idx * 24, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = v("--text-main"); ctx.font = `13.5px ${font}`; ctx.fillText(it[1], 622, 291 + idx * 24);
+    });
+
+    const ty = 394;
+    rr(54, ty, 770, 38, 8, v("--bg-sub"), v("--border"));
+    ctx.fillStyle = v("--text-muted"); ctx.font = `bold 13px ${font}`; ctx.textAlign = "left"; ctx.fillText("核心財務指標", 70, ty + 24);
+    ctx.textAlign = "right"; ctx.fillText("目前現況", 420, ty + 24); ctx.fillText("工程配置目標", 610, ty + 24); ctx.fillText("調整變化（佔總收入 %）", 808, ty + 24);
+
+    const diffStr = (a, b) => {
+      const d = b - a, dp = snap.totalInc > 0 ? ((d / snap.totalInc) * 100).toFixed(1) : "0.0";
+      return `${d >= 0 ? "+" : ""}${fmtCur(d)} (${Number(dp) >= 0 ? "+" : ""}${dp}%)`;
+    };
+    [
+      ["生活開銷金額", `${fmtCur(snap.pureExp)} (${snap.nowLivePct.toFixed(1)}%)`, `${fmtCur(snap.goalLiveAmt)} (${snap.alloc.live}%)`, diffStr(snap.pureExp, snap.goalLiveAmt)],
+      ["風險防護預算", `${fmtCur(snap.existingIns)} (${snap.nowInsPct.toFixed(1)}%)`, `${fmtCur(snap.goalInsAmt)} (${snap.alloc.ins}%)`, diffStr(snap.existingIns, snap.goalInsAmt)],
+      ["資產累積提存", `${fmtCur(snap.nowSurplus)} (${snap.nowInvPct.toFixed(1)}%)`, `${fmtCur(snap.goalInvAmt)} (${snap.alloc.inv}%)`, diffStr(snap.nowSurplus, snap.goalInvAmt)],
+      ["安全水位（底牌＋6個月低消）", fmtCur(snap.currentCash), fmtCur(snap.safetyTarget), `${snap.dCash >= 0 ? "+" : ""}${fmtCur(snap.dCash)}`]
+    ].forEach((r, i) => {
+      const ry = ty + 38 + i * 42;
+      ctx.strokeStyle = v("--border"); ctx.beginPath(); ctx.moveTo(54, ry + 42); ctx.lineTo(824, ry + 42); ctx.stroke();
+      ctx.textAlign = "left"; ctx.fillStyle = v("--text-main"); ctx.font = `13.5px ${font}`; ctx.fillText(r[0], 70, ry + 26);
+      ctx.textAlign = "right"; ctx.font = `600 13.5px ${font}`; ctx.fillText(r[1], 420, ry + 26);
+      ctx.fillStyle = v("--primary-dark"); ctx.fillText(r[2], 610, ry + 26);
+      ctx.fillStyle = v("--text-main"); ctx.fillText(r[3], 808, ry + 26);
+    });
+
+    const by = ty + 220;
+    rr(54, by, 770, 114 + snap.reportGoalLines.length * 26, 10, v("--bg-sub"), v("--border"));
+    ctx.textAlign = "left"; ctx.fillStyle = v("--primary-dark"); ctx.font = `bold 14.5px ${font}`;
+    ctx.fillText("目標配置與八大防護執行摘要", 72, by + 26);
+
+    ctx.fillStyle = v("--text-main"); ctx.font = `13px ${font}`;
+    snap.reportGoalLines.forEach((line, i) => {
+      ctx.fillText(line, 72, by + 52 + i * 26);
+    });
+
+    ctx.fillStyle = v("--primary-dark"); ctx.font = `bold 13.5px ${font}`;
+    const fy = by + 62 + snap.reportGoalLines.length * 26;
+    ctx.fillText(`• ${snap.reportBottomSummary}`, 72, fy);
+    ctx.fillText(`• 預估月被動現金流（折算率 ${snap.payoutRate.toFixed(1)}%）：${fmtCur(snap.totalMonthlyPassive)}/月（抵繳低消 ${snap.coverPct}%） ｜ 八大防護：${snap.totalChecked}/8 項`, 72, fy + 24);
+
+    const link = document.createElement("a");
+    link.download = `財務工程評估書_${new Date().toISOString().slice(0, 10)}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }
+
+  renderGoals();
+  syncAllocUI();
+  recalcAll();
+</script>
 </body>
 </html>
